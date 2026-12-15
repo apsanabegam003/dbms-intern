@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 6 – MySQL Aggregate Functions | DBMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f0f6ff;
+      --bg-card: #ffffff;
+      --blue-900: #0f294a;
+      --blue-800: #1e3a8a;
+      --blue-700: #1d4ed8;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-100: #dbeafe;
+      --blue-50: #eff6ff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+      --shadow: 0 20px 45px -15px rgba(15, 41, 74, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top right, #dbeafe 0%, #f0f6ff 45%, #ffffff 100%);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      height: 60px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--blue-100);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--blue-900);
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--blue-700), var(--blue-500));
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1px solid var(--blue-100);
+      background: #fff;
+      color: var(--blue-800);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--blue-50);
+      border-color: var(--blue-500);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--blue-600);
+      color: #fff;
+      border-color: var(--blue-600);
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-700);
+      color: #fff;
+    }
+
+    .slide-counter {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--blue-800);
+      background: var(--blue-50);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--blue-100);
+      min-width: 92px;
+      text-align: center;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--blue-100);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue-600), #0ea5e9);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 28px;
+      overflow: hidden;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1180px;
+      height: 100%;
+      max-height: 760px;
+      background: var(--bg-card);
+      border-radius: 24px;
+      border: 1px solid #dbeafe;
+      box-shadow: var(--shadow);
+      padding: 36px 46px;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      animation: fadeIn 0.28s ease;
+      position: relative;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Title Slide */
+    .slide-title-hero {
+      background: linear-gradient(135deg, #0f294a 0%, #1d4ed8 60%, #2563eb 100%);
+      color: #fff;
+      justify-content: center;
+      align-items: flex-start;
+      text-align: left;
+      padding: 56px 64px;
+    }
+
+    .hero-tag {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .slide-title-hero h1 {
+      font-size: 3.2rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .slide-title-hero p {
+      font-size: 1.2rem;
+      color: #dbeafe;
+      max-width: 720px;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-pill {
+      font-family: 'JetBrains Mono', monospace;
+      background: #ffffff;
+      color: var(--blue-900);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 10px 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Slide Header */
+    .slide-header {
+      border-bottom: 2px solid var(--blue-50);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .slide-header h2 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--blue-900);
+      letter-spacing: -0.01em;
+    }
+
+    .tag-chip {
+      background: var(--blue-50);
+      color: var(--blue-700);
+      border: 1px solid var(--blue-100);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tag-mistake {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-color: #fecaca;
+    }
+
+    .tag-practice {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: #bbf7d0;
+    }
+
+    /* Slide Body */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .lead-text {
+      font-size: 1.12rem;
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card-box {
+      background: var(--blue-50);
+      border: 1px solid var(--blue-100);
+      border-radius: 16px;
+      padding: 20px 22px;
+    }
+
+    .card-box h3 {
+      font-size: 1.08rem;
+      color: var(--blue-800);
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+
+    ul.clean-list, ol.clean-list {
+      padding-left: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 1.03rem;
+      line-height: 1.5;
+    }
+
+    ul.clean-list li::marker {
+      color: var(--blue-600);
+      font-weight: bold;
+    }
+
+    /* Code Blocks */
+    .code-wrap {
+      background: var(--code-bg);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    .code-top {
+      background: #1e293b;
+      color: #93c5fd;
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .copy-btn:hover {
+      background: var(--blue-600);
+      color: #fff;
+    }
+
+    pre {
+      padding: 14px 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: var(--code-text);
+      overflow-x: auto;
+    }
+
+    .kw { color: #60a5fa; font-weight: 700; }
+    .fn { color: #f472b6; font-weight: 700; }
+    .str { color: #34d399; }
+    .num { color: #fbbf24; }
+    .cmt { color: #94a3b8; font-style: italic; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.96rem;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--blue-100);
+    }
+
+    th {
+      background: var(--blue-700);
+      color: #fff;
+      text-align: left;
+      padding: 11px 15px;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 9px 15px;
+      border-bottom: 1px solid #e2e8f0;
+      color: var(--text-main);
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .compact-table th, .compact-table td {
+      padding: 6px 12px;
+      font-size: 0.88rem;
+    }
+
+    /* Output Badges & Callouts */
+    .output-pill {
+      display: inline-block;
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid #86efac;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 8px 18px;
+      border-radius: 10px;
+    }
+
+    .key-point {
+      background: #eff6ff;
+      border-left: 4px solid var(--blue-600);
+      padding: 12px 16px;
+      border-radius: 0 12px 12px 0;
+      font-size: 0.98rem;
+      color: var(--blue-900);
+    }
+
+    .error-box {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+      padding: 11px 16px;
+      border-radius: 0 12px 12px 0;
+      color: #7f1d1d;
+      font-size: 0.96rem;
+    }
+
+    /* Visual Diagram for GROUP BY */
+    .diagram-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: #f8fafc;
+      border: 1px dashed var(--blue-500);
+      border-radius: 16px;
+      padding: 16px 20px;
+    }
+
+    .diagram-arrow {
+      font-size: 2rem;
+      color: var(--blue-600);
+      font-weight: 800;
+    }
+
+    .group-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .g-card {
+      background: #fff;
+      border: 1px solid var(--blue-200);
+      border-left: 5px solid var(--blue-600);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.06);
+    }
+
+    /* Quiz Styling */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .quiz-card {
+      background: #f8fafc;
+      border: 1px solid #dbeafe;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .quiz-q {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--blue-900);
+      margin-bottom: 8px;
+    }
+
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--blue-500);
+      background: var(--blue-50);
+    }
+
+    .quiz-opt.correct {
+      background: var(--green-bg);
+      border-color: #22c55e;
+      color: var(--green-text);
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      background: var(--red-bg);
+      border-color: #ef4444;
+      color: var(--red-text);
+    }
+
+    .ans-reveal {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--blue-700);
+      display: none;
+    }
+
+    /* Footer */
+    .slide-footer {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Slide Index Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 860px;
+      width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .index-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .index-item {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--blue-100);
+      background: var(--blue-50);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--blue-900);
+      cursor: pointer;
+    }
+
+    .index-item:hover {
+      background: var(--blue-600);
+      color: #fff;
+    }
+
+    code.inline {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--blue-50);
+      color: var(--blue-800);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.92em;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .two-col, .quiz-grid { grid-template-columns: 1fr; }
+      .slide { padding: 24px; }
+      .slide-title-hero h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">DBMS · DAY 6</span>
+      <span>MySQL Aggregate Functions, GROUP BY &amp; HAVING</span>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="toggleIndex()">☰ All Slides</button>
+      <button class="btn" onclick="prevSlide()">← Prev</button>
+      <span class="slide-counter" id="counter">1 / 34</span>
+      <button class="btn btn-primary" onclick="nextSlide()">Next →</button>
+      <button class="btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+    </div>
+  </header>
+  <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+
+  <!-- Presentation Stage -->
+  <main class="stage">
+
+    <!-- SLIDE 1: Title Slide -->
+    <section class="slide slide-title-hero active">
+      <div class="hero-tag">DBMS &amp; MySQL Practical Training · Day 6</div>
+      <h1>MYSQL – AGGREGATE FUNCTIONS</h1>
+      <p>Summarizing, grouping, and filtering relational database records for real-world data analysis.</p>
+      <div class="pill-grid">
+        <span class="hero-pill">COUNT()</span>
+        <span class="hero-pill">SUM()</span>
+        <span class="hero-pill">AVG()</span>
+        <span class="hero-pill">MIN()</span>
+        <span class="hero-pill">MAX()</span>
+        <span class="hero-pill">GROUP BY</span>
+        <span class="hero-pill">HAVING</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: Learning Objectives -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 2 – Learning Objectives</h2>
+        <span class="tag-chip">Session Goals</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">By the end of this session, students will be able to:</p>
+        <div class="card-box">
+          <ul class="clean-list">
+            <li>Understand <strong>aggregate functions</strong> in MySQL and how they summarize rows.</li>
+            <li>Calculate <strong>totals</strong> (<code class="inline">SUM</code>), <strong>averages</strong> (<code class="inline">AVG</code>), <strong>minimum</strong> (<code class="inline">MIN</code>), and <strong>maximum</strong> (<code class="inline">MAX</code>) values.</li>
+            <li>Count records accurately in a database using <code class="inline">COUNT()</code>.</li>
+            <li>Group records into logical categories using <code class="inline">GROUP BY</code>.</li>
+            <li>Filter grouped results using <code class="inline">HAVING</code>.</li>
+            <li>Perform practical database analysis on real-world tables.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 2</span></div>
+    </section>
+
+    <!-- SLIDE 3: What Are Aggregate Functions? -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 3 – What Are Aggregate Functions?</h2>
+        <span class="tag-chip">Core Concept</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text"><strong>Aggregate functions</strong> are SQL functions used to perform calculations on multiple rows and return a <strong>single summary result</strong>.</p>
+        <p class="lead-text">They help us summarize and analyze data stored in database tables quickly.</p>
+        <div class="card-box">
+          <h3>Example Scenario: College Database</h3>
+          <p style="margin-bottom:10px;">Imagine a college database containing <strong>100 student records</strong>. Instead of checking every student's marks individually, we can use aggregate functions to:</p>
+          <ul class="clean-list">
+            <li>Find the <strong>highest mark</strong> in the class.</li>
+            <li>Calculate the <strong>average mark</strong> across students.</li>
+            <li>Find the <strong>lowest mark</strong> scored.</li>
+            <li>Count the <strong>total number of students</strong>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 3</span></div>
+    </section>
+
+    <!-- SLIDE 4: Types of Aggregate Functions -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 4 – Types of Aggregate Functions</h2>
+        <span class="tag-chip">Overview</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">MySQL provides five primary built-in aggregate functions:</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Function</th>
+              <th>Description</th>
+              <th>Example Use Case</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="inline">COUNT()</code></td>
+              <td>Counts records or non-NULL values</td>
+              <td>Total number of enrolled students</td>
+            </tr>
+            <tr>
+              <td><code class="inline">SUM()</code></td>
+              <td>Calculates total of numeric values</td>
+              <td>Total college fees collected</td>
+            </tr>
+            <tr>
+              <td><code class="inline">AVG()</code></td>
+              <td>Calculates average value</td>
+              <td>Average student exam marks</td>
+            </tr>
+            <tr>
+              <td><code class="inline">MIN()</code></td>
+              <td>Finds minimum (smallest) value</td>
+              <td>Lowest mark scored in a test</td>
+            </tr>
+            <tr>
+              <td><code class="inline">MAX()</code></td>
+              <td>Finds maximum (largest) value</td>
+              <td>Highest mark scored in a test</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="key-point"><strong>Example:</strong> We can use these functions to analyze student marks and fees in our practical lab.</div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 4</span></div>
+    </section>
+
+    <!-- SLIDE 5: Student Database Setup -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 5 – Student Database Setup</h2>
+        <span class="tag-chip">Hands-on Setup</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">Before starting practical examples, let's create our <code class="inline">student_management</code> database and <code class="inline">students</code> table:</p>
+        <div class="code-wrap">
+          <div class="code-top"><span>SQL · DATABASE &amp; TABLE CREATION</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">CREATE DATABASE</span> student_management;
+<span class="kw">USE</span> student_management;
+
+<span class="kw">CREATE TABLE</span> students (
+    student_id <span class="kw">INT PRIMARY KEY AUTO_INCREMENT</span>,
+    student_name <span class="kw">VARCHAR</span>(<span class="num">100</span>),
+    department <span class="kw">VARCHAR</span>(<span class="num">50</span>),
+    age <span class="kw">INT</span>,
+    fees <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>),
+    marks <span class="kw">INT</span>
+);</pre>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 5</span></div>
+    </section>
+
+    <!-- SLIDE 6: Insert Student Records -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 6 – Insert Student Records</h2>
+        <span class="tag-chip">Sample Data</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">Insert 10 sample student records into the <code class="inline">students</code> table:</p>
+        <div class="code-wrap">
+          <div class="code-top"><span>SQL · INSERT RECORDS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">INSERT INTO</span> students
+(student_name, department, age, fees, marks)
+<span class="kw">VALUES</span>
+(<span class="str">'Arun'</span>, <span class="str">'CSE'</span>, <span class="num">21</span>, <span class="num">50000</span>, <span class="num">85</span>),
+(<span class="str">'Bala'</span>, <span class="str">'CSE'</span>, <span class="num">22</span>, <span class="num">45000</span>, <span class="num">90</span>),
+(<span class="str">'Divya'</span>, <span class="str">'ECE'</span>, <span class="num">20</span>, <span class="num">40000</span>, <span class="num">78</span>),
+(<span class="str">'Kavya'</span>, <span class="str">'ECE'</span>, <span class="num">21</span>, <span class="num">42000</span>, <span class="num">92</span>),
+(<span class="str">'Rahul'</span>, <span class="str">'IT'</span>, <span class="num">22</span>, <span class="num">48000</span>, <span class="num">75</span>),
+(<span class="str">'Priya'</span>, <span class="str">'IT'</span>, <span class="num">20</span>, <span class="num">50000</span>, <span class="num">88</span>),
+(<span class="str">'Sanjay'</span>, <span class="str">'CSE'</span>, <span class="num">21</span>, <span class="num">46000</span>, <span class="num">65</span>),
+(<span class="str">'Meena'</span>, <span class="str">'ECE'</span>, <span class="num">22</span>, <span class="num">43000</span>, <span class="num">80</span>),
+(<span class="str">'Vijay'</span>, <span class="str">'IT'</span>, <span class="num">21</span>, <span class="num">47000</span>, <span class="num">95</span>),
+(<span class="str">'Nisha'</span>, <span class="str">'CSE'</span>, <span class="num">20</span>, <span class="num">49000</span>, <span class="num">72</span>);</pre>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 6</span></div>
+    </section>
+
+    <!-- SLIDE 7: View Student Records -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 7 – View Student Records</h2>
+        <span class="tag-chip">Reference Table</span>
+      </div>
+      <div class="slide-body">
+        <div class="code-wrap">
+          <div class="code-top"><span>SQL · SELECT ALL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> * <span class="kw">FROM</span> students;</pre>
+        </div>
+        <table class="compact-table">
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Department</th><th>Age</th><th>Fees</th><th>Marks</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Arun</td><td>CSE</td><td>21</td><td>50000</td><td>85</td></tr>
+            <tr><td>2</td><td>Bala</td><td>CSE</td><td>22</td><td>45000</td><td>90</td></tr>
+            <tr><td>3</td><td>Divya</td><td>ECE</td><td>20</td><td>40000</td><td>78</td></tr>
+            <tr><td>4</td><td>Kavya</td><td>ECE</td><td>21</td><td>42000</td><td>92</td></tr>
+            <tr><td>5</td><td>Rahul</td><td>IT</td><td>22</td><td>48000</td><td>75</td></tr>
+            <tr><td>6</td><td>Priya</td><td>IT</td><td>20</td><td>50000</td><td>88</td></tr>
+            <tr><td>7</td><td>Sanjay</td><td>CSE</td><td>21</td><td>46000</td><td>65</td></tr>
+            <tr><td>8</td><td>Meena</td><td>ECE</td><td>22</td><td>43000</td><td>80</td></tr>
+            <tr><td>9</td><td>Vijay</td><td>IT</td><td>21</td><td>47000</td><td>95</td></tr>
+            <tr><td>10</td><td>Nisha</td><td>CSE</td><td>20</td><td>49000</td><td>72</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 7</span></div>
+    </section>
+
+    <!-- SLIDE 8: COUNT() Function -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 8 – COUNT() Function</h2>
+        <span class="tag-chip">Aggregate Function 1</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text"><code class="inline">COUNT()</code> is used to count the number of rows or non-NULL values in a column.</p>
+        <div class="two-col">
+          <div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>SYNTAX</span></div>
+<pre><span class="kw">SELECT</span> <span class="fn">COUNT</span>(column_name)
+<span class="kw">FROM</span> table_name;</pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-top"><span>EXAMPLE 1 · COUNT TOTAL STUDENTS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> students;</pre>
+            </div>
+            <p style="margin-top:8px;"><strong>Output:</strong> <span class="output-pill">10</span></p>
+          </div>
+          <div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>EXAMPLE 2 · COUNT STUDENTS WITH MARKS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> <span class="fn">COUNT</span>(marks) <span class="kw">FROM</span> students;</pre>
+            </div>
+            <p style="margin-bottom:12px;"><strong>Output:</strong> <span class="output-pill">10</span></p>
+            <div class="key-point">
+              <strong>Remember:</strong>
+              <ul class="clean-list" style="margin-top:6px;">
+                <li><code class="inline">COUNT(*)</code> counts <strong>all rows</strong>.</li>
+                <li><code class="inline">COUNT(column_name)</code> counts <strong>non-NULL</strong> values in that column.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 8</span></div>
+    </section>
+
+    <!-- SLIDE 9: SUM() Function -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 9 – SUM() Function</h2>
+        <span class="tag-chip">Aggregate Function 2</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text"><code class="inline">SUM()</code> is used to calculate the total of numeric values in a column.</p>
+        <div class="two-col">
+          <div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>SYNTAX</span></div>
+<pre><span class="kw">SELECT</span> <span class="fn">SUM</span>(column_name)
+<span class="kw">FROM</span> table_name;</pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-top"><span>EXAMPLE · CALCULATE TOTAL FEES</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> <span class="fn">SUM</span>(fees)
+<span class="kw">FROM</span> students;</pre>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div>
+              <p style="margin-bottom:6px; font-weight:700;">Expected Output:</p>
+              <span class="output-pill">₹4,60,000 (460000.00)</span>
+            </div>
+            <div class="card-box">
+              <h3>Real-World Use Cases</h3>
+              <ul class="clean-list">
+                <li>Total college fees collected.</li>
+                <li>Total daily or monthly sales amount.</li>
+                <li>Total employee salaries paid.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 9</span></div>
+    </section>
+
+    <!-- SLIDE 10: AVG() Function -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 10 – AVG() Function</h2>
+        <span class="tag-chip">Aggregate Function 3</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text"><code class="inline">AVG()</code> is used to calculate the arithmetic average of numeric values in a column.</p>
+        <div class="two-col">
+          <div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>SYNTAX</span></div>
+<pre><span class="kw">SELECT</span> <span class="fn">AVG</span>(column_name)
+<span class="kw">FROM</span> table_name;</pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-top"><span>EXAMPLE · CALCULATE AVERAGE MARKS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> <span class="fn">AVG</span>(marks)
+<span class="kw">FROM</span> students;</pre>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <p style="margin-bottom:6px; font-weight:700;">Expected Output:</p>
+              <span class="output-pill">82 (82.0000)</span>
+            </div>
+            <div class="key-point">
+              <strong>Calculation:</strong><br/>
+              <code class="inline">(85 + 90 + 78 + 92 + 75 + 88 + 65 + 80 + 95 + 72) / 10 = 820 / 10 = 82</code>
+            </div>
+            <div class="card-box">
+              <h3>Real-World Use Cases</h3>
+              <ul class="clean-list">
+                <li>Average student marks.</li>
+                <li>Average employee salary.</li>
+                <li>Average customer product rating.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 10</span></div>
+    </section>
+
+    <!-- SLIDE 11: MIN() Function -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 11 – MIN() Function</h2>
+        <span class="tag-chip">Aggregate Function 4</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text"><code class="inline">MIN()</code> is used to find the smallest (lowest) value in a column.</p>
+        <div class="two-col">
+          <div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>SYNTAX</span></div>
+<pre><span class="kw">SELECT</span> <span class="fn">MIN</span>(column_name)
+<span class="kw">FROM</span> table_name;</pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-top"><span>EXAMPLE · FIND LOWEST MARKS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> <span class="fn">MIN</span>(marks)
+<span class="kw">FROM</span> students;</pre>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div>
+              <p style="margin-bottom:6px; font-weight:700;">Expected Output:</p>
+              <span class="output-pill">65</span>
+            </div>
+            <div class="card-box">
+              <h3>Real-World Use Cases</h3>
+              <ul class="clean-list">
+                <li>Lowest student mark in an exam.</li>
+                <li>Lowest product price in an e-commerce store.</li>
+                <li>Minimum employee salary in a company.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 11</span></div>
+    </section>
+
+    <!-- SLIDE 12: MAX() Function -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 12 – MAX() Function</h2>
+        <span class="tag-chip">Aggregate Function 5</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text"><code class="inline">MAX()</code> is used to find the largest (highest) value in a column.</p>
+        <div class="two-col">
+          <div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>SYNTAX</span></div>
+<pre><span class="kw">SELECT</span> <span class="fn">MAX</span>(column_name)
+<span class="kw">FROM</span> table_name;</pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-top"><span>EXAMPLE · FIND HIGHEST MARKS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> <span class="fn">MAX</span>(marks)
+<span class="kw">FROM</span> students;</pre>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div>
+              <p style="margin-bottom:6px; font-weight:700;">Expected Output:</p>
+              <span class="output-pill">95</span>
+            </div>
+            <div class="card-box">
+              <h3>Real-World Use Cases</h3>
+              <ul class="clean-list">
+                <li>Highest student mark (class topper).</li>
+                <li>Highest product price in a catalog.</li>
+                <li>Maximum employee salary.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 12</span></div>
+    </section>
+
+    <!-- SLIDE 13: Using Multiple Aggregate Functions -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 13 – Using Multiple Aggregate Functions</h2>
+        <span class="tag-chip">Combined Query</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">We can use multiple aggregate functions together in a single <code class="inline">SELECT</code> statement using column aliases (<code class="inline">AS</code>).</p>
+        <div class="code-wrap">
+          <div class="code-top"><span>SQL · ANALYZE STUDENT MARKS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span>
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_students,
+    <span class="fn">SUM</span>(marks) <span class="kw">AS</span> total_marks,
+    <span class="fn">AVG</span>(marks) <span class="kw">AS</span> average_marks,
+    <span class="fn">MIN</span>(marks) <span class="kw">AS</span> lowest_marks,
+    <span class="fn">MAX</span>(marks) <span class="kw">AS</span> highest_marks
+<span class="kw">FROM</span> students;</pre>
+        </div>
+        <table>
+          <thead>
+            <tr><th>total_students</th><th>total_marks</th><th>average_marks</th><th>lowest_marks</th><th>highest_marks</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>10</td><td>820</td><td>82.0000</td><td>65</td><td>95</td></tr>
+          </tbody>
+        </table>
+        <div class="key-point"><strong>Key Point:</strong> Multiple summary calculations can be performed in one single SQL query.</div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 13</span></div>
+    </section>
+
+    <!-- SLIDE 14: What Is GROUP BY? -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 14 – What Is GROUP BY?</h2>
+        <span class="tag-chip">Grouping Data</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text"><code class="inline">GROUP BY</code> is used to arrange identical rows into groups based on one or more columns, commonly paired with aggregate functions.</p>
+        <div class="diagram-flow">
+          <div style="flex:1;">
+            <strong style="color:var(--blue-900); display:block; margin-bottom:6px;">Raw Table Rows (students)</strong>
+            <table class="compact-table">
+              <thead><tr><th>Name</th><th>Dept</th><th>Marks</th></tr></thead>
+              <tbody>
+                <tr><td>Arun</td><td>CSE</td><td>85</td></tr>
+                <tr><td>Bala</td><td>CSE</td><td>90</td></tr>
+                <tr><td>Divya</td><td>ECE</td><td>78</td></tr>
+                <tr><td>Kavya</td><td>ECE</td><td>92</td></tr>
+                <tr><td>Rahul</td><td>IT</td><td>75</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="diagram-arrow">➔</div>
+          <div class="group-cards">
+            <strong style="color:var(--blue-900);">Grouped by Department</strong>
+            <div class="g-card"><strong>CSE Group (4 students)</strong> · AVG Marks: 78.00</div>
+            <div class="g-card"><strong>ECE Group (3 students)</strong> · AVG Marks: 83.33</div>
+            <div class="g-card"><strong>IT Group (3 students)</strong> · AVG Marks: 86.00</div>
+          </div>
+        </div>
+        <div class="key-point">Instead of calculating one overall average for all 10 students, <code class="inline">GROUP BY</code> calculates the average separately for <strong>CSE</strong>, <strong>ECE</strong>, and <strong>IT</strong>.</div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 14</span></div>
+    </section>
+
+    <!-- SLIDE 15: GROUP BY Syntax -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 15 – GROUP BY Syntax</h2>
+        <span class="tag-chip">Syntax &amp; Example</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>SYNTAX</span></div>
+<pre><span class="kw">SELECT</span> column_name,
+       <span class="fn">aggregate_function</span>(column_name)
+<span class="kw">FROM</span> table_name
+<span class="kw">GROUP BY</span> column_name;</pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-top"><span>EXAMPLE · COUNT DEPARTMENT-WISE</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> department, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_students
+<span class="kw">FROM</span> students
+<span class="kw">GROUP BY</span> department;</pre>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <table>
+              <thead><tr><th>department</th><th>total_students</th></tr></thead>
+              <tbody>
+                <tr><td>CSE</td><td>4</td></tr>
+                <tr><td>ECE</td><td>3</td></tr>
+                <tr><td>IT</td><td>3</td></tr>
+              </tbody>
+            </table>
+            <div class="card-box">
+              <h3>How It Works</h3>
+              <ul class="clean-list">
+                <li>MySQL groups students by <code class="inline">department</code>.</li>
+                <li><code class="inline">COUNT(*)</code> counts students inside each group.</li>
+                <li>Each department appears only once in the result.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 15</span></div>
+    </section>
+
+    <!-- SLIDE 16: GROUP BY with Different Aggregate Functions -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 16 – GROUP BY with Different Aggregates</h2>
+        <span class="tag-chip">Practical Examples</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div>
+            <h3 style="color:var(--blue-800); margin-bottom:8px;">Example 1 – Average Marks Department-wise</h3>
+            <div class="code-wrap" style="margin-bottom:10px;">
+              <div class="code-top"><span>SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> department, <span class="fn">AVG</span>(marks) <span class="kw">AS</span> average_marks
+<span class="kw">FROM</span> students
+<span class="kw">GROUP BY</span> department;</pre>
+            </div>
+            <table>
+              <thead><tr><th>department</th><th>average_marks</th></tr></thead>
+              <tbody>
+                <tr><td>CSE</td><td>78.0000</td></tr>
+                <tr><td>ECE</td><td>83.3333</td></tr>
+                <tr><td>IT</td><td>86.0000</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h3 style="color:var(--blue-800); margin-bottom:8px;">Example 2 – Total Fees Department-wise</h3>
+            <div class="code-wrap" style="margin-bottom:10px;">
+              <div class="code-top"><span>SQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> department, <span class="fn">SUM</span>(fees) <span class="kw">AS</span> total_fees
+<span class="kw">FROM</span> students
+<span class="kw">GROUP BY</span> department;</pre>
+            </div>
+            <table>
+              <thead><tr><th>department</th><th>total_fees</th></tr></thead>
+              <tbody>
+                <tr><td>CSE</td><td>190000.00</td></tr>
+                <tr><td>ECE</td><td>125000.00</td></tr>
+                <tr><td>IT</td><td>145000.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 16</span></div>
+    </section>
+
+    <!-- SLIDE 17: What Is HAVING? -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 17 – What Is HAVING?</h2>
+        <span class="tag-chip">Filtering Groups</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text"><code class="inline">HAVING</code> is used to filter <strong>grouped results</strong> based on a specified condition. It is commonly used together with <code class="inline">GROUP BY</code> and aggregate functions.</p>
+        <div class="card-box">
+          <h3>Example Scenario</h3>
+          <p style="margin-bottom:10px;">Suppose a college has three departments (<code class="inline">CSE</code>, <code class="inline">ECE</code>, <code class="inline">IT</code>), and we want to display <strong>only departments that have more than 3 students</strong>.</p>
+          <div class="error-box" style="margin-bottom:10px;">
+            We <strong>cannot</strong> directly use an aggregate condition like <code class="inline">COUNT(*) &gt; 3</code> inside the <code class="inline">WHERE</code> clause.
+          </div>
+          <div class="key-point">
+            For filtering aggregate results after grouping, SQL provides the <strong><code class="inline">HAVING</code></strong> clause.
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 17</span></div>
+    </section>
+
+    <!-- SLIDE 18: HAVING Syntax and Example -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 18 – HAVING Syntax and Example</h2>
+        <span class="tag-chip">Syntax &amp; Execution</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>SYNTAX</span></div>
+<pre><span class="kw">SELECT</span> column_name,
+       <span class="fn">aggregate_function</span>(column_name)
+<span class="kw">FROM</span> table_name
+<span class="kw">GROUP BY</span> column_name
+<span class="kw">HAVING</span> condition;</pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-top"><span>EXAMPLE · DEPARTMENTS WITH &gt; 3 STUDENTS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> department, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_students
+<span class="kw">FROM</span> students
+<span class="kw">GROUP BY</span> department
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt; <span class="num">3</span>;</pre>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <table>
+              <thead><tr><th>department</th><th>total_students</th></tr></thead>
+              <tbody>
+                <tr><td>CSE</td><td>4</td></tr>
+              </tbody>
+            </table>
+            <div class="card-box">
+              <h3>Step-by-Step Execution</h3>
+              <ol class="clean-list">
+                <li><code class="inline">GROUP BY</code> groups students by department.</li>
+                <li><code class="inline">COUNT(*)</code> calculates students in each department.</li>
+                <li><code class="inline">HAVING</code> keeps only groups with more than 3 students.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 18</span></div>
+    </section>
+
+    <!-- SLIDE 19: WHERE vs HAVING -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 19 – WHERE vs HAVING</h2>
+        <span class="tag-chip">Interview Favorite</span>
+      </div>
+      <div class="slide-body">
+        <table>
+          <thead>
+            <tr><th>WHERE Clause</th><th>HAVING Clause</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Filters <strong>individual rows</strong></td><td>Filters <strong>grouped results</strong></td></tr>
+            <tr><td>Applied <strong>before</strong> <code class="inline">GROUP BY</code></td><td>Applied <strong>after</strong> <code class="inline">GROUP BY</code></td></tr>
+            <tr><td>Used with single-row conditions</td><td>Used with aggregate conditions</td></tr>
+            <tr><td><strong>Cannot</strong> directly use aggregate functions</td><td><strong>Can</strong> filter using aggregate functions</td></tr>
+          </tbody>
+        </table>
+        <div class="two-col">
+          <div class="code-wrap">
+            <div class="code-top"><span>EXAMPLE · WHERE (ROW FILTER)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> * <span class="kw">FROM</span> students
+<span class="kw">WHERE</span> marks &gt; <span class="num">80</span>;</pre>
+          </div>
+          <div class="code-wrap">
+            <div class="code-top"><span>EXAMPLE · HAVING (GROUP FILTER)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> department, <span class="fn">AVG</span>(marks)
+<span class="kw">FROM</span> students
+<span class="kw">GROUP BY</span> department
+<span class="kw">HAVING</span> <span class="fn">AVG</span>(marks) &gt; <span class="num">80</span>;</pre>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 19</span></div>
+    </section>
+
+    <!-- SLIDE 20: Combining WHERE, GROUP BY and HAVING -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 20 – Combining WHERE, GROUP BY and HAVING</h2>
+        <span class="tag-chip">Complete Pipeline</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text"><strong>Scenario:</strong> Find departments whose average marks are above <strong>75</strong>, considering only students who scored above <strong>70</strong>.</p>
+        <div class="two-col">
+          <div class="code-wrap">
+            <div class="code-top"><span>SQL · COMBINED QUERY</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span>
+    department,
+    <span class="fn">AVG</span>(marks) <span class="kw">AS</span> average_marks
+<span class="kw">FROM</span> students
+<span class="kw">WHERE</span> marks &gt; <span class="num">70</span>
+<span class="kw">GROUP BY</span> department
+<span class="kw">HAVING</span> <span class="fn">AVG</span>(marks) &gt; <span class="num">75</span>;</pre>
+          </div>
+          <div class="card-box">
+            <h3>Execution Order</h3>
+            <ol class="clean-list">
+              <li><code class="inline">WHERE marks &gt; 70</code> filters out individual students scoring 70 or below (excludes Sanjay: 65).</li>
+              <li><code class="inline">GROUP BY department</code> groups the remaining 9 students by department.</li>
+              <li><code class="inline">AVG(marks)</code> calculates each department's average.</li>
+              <li><code class="inline">HAVING AVG(marks) &gt; 75</code> displays only departments above 75.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 20</span></div>
+    </section>
+
+    <!-- SLIDE 21: Mistake 1 -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 21 – Using WHERE Instead of HAVING</h2>
+        <span class="tag-chip tag-mistake">Common Mistake 1</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div>
+            <div class="code-wrap" style="margin-bottom:10px;">
+              <div class="code-top"><span>INCORRECT QUERY</span></div>
+<pre><span class="kw">SELECT</span> department, <span class="fn">COUNT</span>(*)
+<span class="kw">FROM</span> students
+<span class="kw">GROUP BY</span> department
+<span class="kw">WHERE</span> <span class="fn">COUNT</span>(*) &gt; <span class="num">3</span>;</pre>
+            </div>
+            <div class="error-box"><strong>Error:</strong> Aggregate functions cannot be directly used in the <code class="inline">WHERE</code> clause (and <code class="inline">WHERE</code> cannot appear after <code class="inline">GROUP BY</code>).</div>
+          </div>
+          <div>
+            <div class="code-wrap" style="margin-bottom:10px;">
+              <div class="code-top"><span>CORRECT QUERY</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> department, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_students
+<span class="kw">FROM</span> students
+<span class="kw">GROUP BY</span> department
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt; <span class="num">3</span>;</pre>
+            </div>
+            <div class="key-point"><strong>Explanation:</strong> <code class="inline">WHERE</code> filters individual rows; <code class="inline">HAVING</code> filters grouped results.</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – Common Mistakes</span><span>Slide 21</span></div>
+    </section>
+
+    <!-- SLIDE 22: Mistake 2 -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 22 – Forgetting GROUP BY</h2>
+        <span class="tag-chip tag-mistake">Common Mistake 2</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div>
+            <div class="code-wrap" style="margin-bottom:10px;">
+              <div class="code-top"><span>INCORRECT QUERY</span></div>
+<pre><span class="kw">SELECT</span> department, <span class="fn">AVG</span>(marks)
+<span class="kw">FROM</span> students;</pre>
+            </div>
+            <div class="error-box"><strong>Problem:</strong> We are selecting <code class="inline">department</code> along with an aggregate result without specifying how departments should be grouped.</div>
+          </div>
+          <div>
+            <div class="code-wrap" style="margin-bottom:10px;">
+              <div class="code-top"><span>CORRECT QUERY</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> department, <span class="fn">AVG</span>(marks)
+<span class="kw">FROM</span> students
+<span class="kw">GROUP BY</span> department;</pre>
+            </div>
+            <div class="key-point"><strong>Explanation:</strong> <code class="inline">GROUP BY</code> tells MySQL to calculate the average separately for each department.</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – Common Mistakes</span><span>Slide 22</span></div>
+    </section>
+
+    <!-- SLIDE 23: Mistake 3 -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 23 – COUNT(*) vs COUNT(column)</h2>
+        <span class="tag-chip tag-mistake">Common Mistake 3</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">Students often assume <code class="inline">COUNT(*)</code> and <code class="inline">COUNT(column)</code> work identically.</p>
+        <div class="two-col">
+          <div>
+            <table class="compact-table" style="margin-bottom:12px;">
+              <thead><tr><th>Student</th><th>Marks</th></tr></thead>
+              <tbody>
+                <tr><td>Arun</td><td>85</td></tr>
+                <tr><td>Bala</td><td>90</td></tr>
+                <tr><td>Divya</td><td><strong>NULL</strong></td></tr>
+              </tbody>
+            </table>
+            <div class="key-point">
+              <ul class="clean-list">
+                <li><code class="inline">COUNT(*)</code> counts <strong>all rows</strong> (including NULLs).</li>
+                <li><code class="inline">COUNT(marks)</code> counts only rows where <code class="inline">marks IS NOT NULL</code>.</li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>SQL COMPARISON</span></div>
+<pre><span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> students;     <span class="cmt">-- Output: 3</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(marks) <span class="kw">FROM</span> students; <span class="cmt">-- Output: 2</span></pre>
+            </div>
+            <table>
+              <thead><tr><th>Query</th><th>Output</th></tr></thead>
+              <tbody>
+                <tr><td><code class="inline">COUNT(*)</code></td><td><strong>3</strong></td></tr>
+                <tr><td><code class="inline">COUNT(marks)</code></td><td><strong>2</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – Common Mistakes</span><span>Slide 23</span></div>
+    </section>
+
+    <!-- SLIDE 24: Mistake 4 -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 24 – Using SUM() on Text Columns</h2>
+        <span class="tag-chip tag-mistake">Common Mistake 4</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div>
+            <div class="code-wrap" style="margin-bottom:10px;">
+              <div class="code-top"><span>INCORRECT QUERY</span></div>
+<pre><span class="kw">SELECT</span> <span class="fn">SUM</span>(student_name)
+<span class="kw">FROM</span> students;</pre>
+            </div>
+            <div class="error-box"><strong>Problem:</strong> <code class="inline">SUM()</code> is intended for numeric addition, not text (<code class="inline">VARCHAR</code>) values.</div>
+          </div>
+          <div>
+            <div class="code-wrap" style="margin-bottom:10px;">
+              <div class="code-top"><span>CORRECT QUERY</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> <span class="fn">SUM</span>(fees)
+<span class="kw">FROM</span> students;</pre>
+            </div>
+            <div class="key-point"><strong>Explanation:</strong> Always apply <code class="inline">SUM()</code> to numeric columns such as <code class="inline">fees</code>, <code class="inline">marks</code>, or <code class="inline">salary</code>.</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – Common Mistakes</span><span>Slide 24</span></div>
+    </section>
+
+    <!-- SLIDE 25: Mistake 5 -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 25 – Confusing AVG() with SUM()</h2>
+        <span class="tag-chip tag-mistake">Common Mistake 5</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div class="card-box">
+            <h3>Conceptual Difference</h3>
+            <ul class="clean-list">
+              <li><strong>Incorrect Understanding:</strong> Thinking <code class="inline">AVG()</code> returns total marks.</li>
+              <li><strong>Correct Understanding:</strong>
+                <br/>• <code class="inline">SUM()</code> returns the <strong>total</strong>.
+                <br/>• <code class="inline">AVG()</code> returns the <strong>average</strong> (mean).
+              </li>
+            </ul>
+          </div>
+          <div>
+            <p style="margin-bottom:8px; font-weight:700;">Example Marks: <code class="inline">80, 90, 70</code></p>
+            <div class="code-wrap">
+              <div class="code-top"><span>SQL</span></div>
+<pre><span class="kw">SELECT</span> <span class="fn">SUM</span>(marks) <span class="kw">FROM</span> students;
+<span class="cmt">-- Output: 240</span>
+
+<span class="kw">SELECT</span> <span class="fn">AVG</span>(marks) <span class="kw">FROM</span> students;
+<span class="cmt">-- Output: 80</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – Common Mistakes</span><span>Slide 25</span></div>
+    </section>
+
+    <!-- SLIDE 26: Mistake 6 -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 26 – Forgetting That NULL Values Are Ignored</h2>
+        <span class="tag-chip tag-mistake">Common Mistake 6</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div>
+            <table class="compact-table" style="margin-bottom:12px;">
+              <thead><tr><th>Student</th><th>Marks</th></tr></thead>
+              <tbody>
+                <tr><td>Arun</td><td>80</td></tr>
+                <tr><td>Bala</td><td>90</td></tr>
+                <tr><td>Divya</td><td><strong>NULL</strong></td></tr>
+              </tbody>
+            </table>
+            <div class="code-wrap">
+              <div class="code-top"><span>SQL</span></div>
+<pre><span class="kw">SELECT</span> <span class="fn">AVG</span>(marks) <span class="kw">FROM</span> students;</pre>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div><strong>Output:</strong> <span class="output-pill">85</span></div>
+            <div class="error-box"><strong>Common Misunderstanding:</strong> Dividing by 3 (<code class="inline">(80+90+0)/3 = 56.67</code>), assuming <code class="inline">NULL</code> is treated as zero.</div>
+            <div class="key-point">
+              <strong>Correct Calculation:</strong> <code class="inline">(80 + 90) / 2 = 85</code>.<br/>
+              <code class="inline">SUM()</code>, <code class="inline">AVG()</code>, <code class="inline">MIN()</code>, <code class="inline">MAX()</code>, and <code class="inline">COUNT(col)</code> all <strong>ignore NULL values</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – Common Mistakes</span><span>Slide 26</span></div>
+    </section>
+
+    <!-- SLIDE 27: Mistake 7 & 8 -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 27 – Ungrouped Columns &amp; ONLY_FULL_GROUP_BY</h2>
+        <span class="tag-chip tag-mistake">Common Mistakes 7 &amp; 8</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div>
+            <h3 style="color:var(--red-text); margin-bottom:8px;">Mistake 7: Forgetting Columns in GROUP BY</h3>
+            <div class="code-wrap" style="margin-bottom:8px;">
+              <div class="code-top"><span>INVALID UNDER ONLY_FULL_GROUP_BY</span></div>
+<pre><span class="kw">SELECT</span> department, student_name, <span class="fn">AVG</span>(marks)
+<span class="kw">FROM</span> students
+<span class="kw">GROUP BY</span> department;</pre>
+            </div>
+            <div class="key-point">Every selected column must either be inside <code class="inline">GROUP BY</code> or inside an aggregate function.</div>
+          </div>
+          <div>
+            <h3 style="color:var(--red-text); margin-bottom:8px;">Mistake 8: Mixing Aggregates &amp; Single Rows</h3>
+            <div class="code-wrap" style="margin-bottom:8px;">
+              <div class="code-top"><span>INVALID UNDER ONLY_FULL_GROUP_BY</span></div>
+<pre><span class="kw">SELECT</span> <span class="fn">COUNT</span>(*), student_name
+<span class="kw">FROM</span> students;</pre>
+            </div>
+            <div class="key-point"><code class="inline">COUNT(*)</code> returns 1 overall row, while <code class="inline">student_name</code> has 10 individual rows. Query them separately!</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – Common Mistakes</span><span>Slide 27</span></div>
+    </section>
+
+    <!-- SLIDE 28: Mistake 9 & 10 -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 28 – HAVING Without GROUP BY &amp; Wrong Column</h2>
+        <span class="tag-chip tag-mistake">Common Mistakes 9 &amp; 10</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div>
+            <h3 style="color:var(--blue-800); margin-bottom:8px;">Mistake 9: Assuming HAVING Requires GROUP BY</h3>
+            <div class="code-wrap" style="margin-bottom:8px;">
+              <div class="code-top"><span>VALID MYSQL QUERY</span></div>
+<pre><span class="kw">SELECT</span> <span class="fn">COUNT</span>(*)
+<span class="kw">FROM</span> students
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt; <span class="num">5</span>;</pre>
+            </div>
+            <div class="key-point"><strong>Valid!</strong> Without <code class="inline">GROUP BY</code>, MySQL treats the entire table as one single group and displays the count if it exceeds 5.</div>
+          </div>
+          <div>
+            <h3 style="color:var(--red-text); margin-bottom:8px;">Mistake 10: Using the Wrong Column in SUM()</h3>
+            <div class="code-wrap" style="margin-bottom:8px;">
+              <div class="code-top"><span>TASK · CALCULATE TOTAL FEES COLLECTED</span></div>
+<pre><span class="cmt">-- Wrong column:</span>
+<span class="kw">SELECT</span> <span class="fn">SUM</span>(marks) <span class="kw">FROM</span> students;
+
+<span class="cmt">-- Correct column:</span>
+<span class="kw">SELECT</span> <span class="fn">SUM</span>(fees) <span class="kw">FROM</span> students;</pre>
+            </div>
+            <div class="key-point">Always verify the business meaning of each column before applying an aggregate function.</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – Common Mistakes</span><span>Slide 28</span></div>
+    </section>
+
+    <!-- SLIDE 29: Quick Revision Table -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 29 – Quick Revision: Common Mistakes</h2>
+        <span class="tag-chip">Cheat Sheet</span>
+      </div>
+      <div class="slide-body">
+        <table class="compact-table">
+          <thead>
+            <tr><th>No.</th><th>Common Mistake</th><th>Correct Concept</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Using <code class="inline">WHERE</code> with <code class="inline">COUNT()</code></td><td>Use <code class="inline">HAVING</code> for aggregate conditions</td></tr>
+            <tr><td>2</td><td>Forgetting <code class="inline">GROUP BY</code></td><td>Group non-aggregated columns</td></tr>
+            <tr><td>3</td><td>Confusing <code class="inline">COUNT(*)</code> and <code class="inline">COUNT(col)</code></td><td><code class="inline">COUNT(*)</code> counts NULLs; <code class="inline">COUNT(col)</code> ignores NULLs</td></tr>
+            <tr><td>4</td><td>Using <code class="inline">SUM()</code> on text columns</td><td>Use <code class="inline">SUM()</code> only on numeric columns</td></tr>
+            <tr><td>5</td><td>Confusing <code class="inline">SUM()</code> and <code class="inline">AVG()</code></td><td><code class="inline">SUM()</code> = total; <code class="inline">AVG()</code> = mean average</td></tr>
+            <tr><td>6</td><td>Treating <code class="inline">NULL</code> as zero</td><td><code class="inline">NULL</code> is ignored by aggregate functions</td></tr>
+            <tr><td>7</td><td>Selecting ungrouped columns</td><td>Follow <code class="inline">ONLY_FULL_GROUP_BY</code> rules</td></tr>
+            <tr><td>8</td><td>Mixing individual and aggregate results</td><td>Separate row queries from summary queries</td></tr>
+            <tr><td>9</td><td>Assuming <code class="inline">HAVING</code> always requires <code class="inline">GROUP BY</code></td><td><code class="inline">HAVING</code> can filter one overall table group</td></tr>
+            <tr><td>10</td><td>Summing the wrong numeric column</td><td>Double-check column purpose (<code class="inline">fees</code> vs <code class="inline">marks</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer"><span>Day 6 – Quick Revision</span><span>Slide 29</span></div>
+    </section>
+
+    <!-- SLIDE 30: Practical Assignment -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 30 – Practical Assignment</h2>
+        <span class="tag-chip tag-practice">Hands-on Lab (12 Tasks)</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text" style="font-size:1rem;">Write SQL queries on the <code class="inline">students</code> table for the following tasks:</p>
+        <div class="two-col">
+          <div class="card-box">
+            <ol class="clean-list" style="font-size:0.95rem; gap:7px;">
+              <li>Count the total number of students.</li>
+              <li>Calculate the total fees collected.</li>
+              <li>Find the highest marks.</li>
+              <li>Find the lowest marks.</li>
+              <li>Calculate the average marks.</li>
+              <li>Count students in each department.</li>
+            </ol>
+          </div>
+          <div class="card-box">
+            <ol class="clean-list" start="7" style="font-size:0.95rem; gap:7px;">
+              <li>Find the average marks of each department.</li>
+              <li>Calculate total fees department-wise.</li>
+              <li>Display departments having more than 3 students.</li>
+              <li>Display departments whose average marks are greater than 80.</li>
+              <li>Find the number of students in each department who scored above 80.</li>
+              <li>Display departments having total fees greater than ₹1,40,000.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – Practical Assignment</span><span>Slide 30</span></div>
+    </section>
+
+    <!-- SLIDE 31: Session Recap -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 31 – Session Recap</h2>
+        <span class="tag-chip">Day 6 Takeaways</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div class="card-box">
+            <h3>5 Core Aggregate Functions</h3>
+            <ul class="clean-list">
+              <li><code class="inline">COUNT()</code> – Counts rows or non-NULL values.</li>
+              <li><code class="inline">SUM()</code> – Computes total of numeric values.</li>
+              <li><code class="inline">AVG()</code> – Computes arithmetic mean (ignores NULL).</li>
+              <li><code class="inline">MIN()</code> – Finds lowest value in a column.</li>
+              <li><code class="inline">MAX()</code> – Finds highest value in a column.</li>
+            </ul>
+          </div>
+          <div class="card-box">
+            <h3>Grouping &amp; Filtering Rules</h3>
+            <ul class="clean-list">
+              <li><code class="inline">GROUP BY</code> splits rows into category buckets.</li>
+              <li><code class="inline">WHERE</code> filters individual rows <strong>before</strong> grouping.</li>
+              <li><code class="inline">HAVING</code> filters grouped aggregates <strong>after</strong> grouping.</li>
+              <li><strong>Execution Order:</strong><br/><code class="inline">FROM → WHERE → GROUP BY → HAVING → SELECT</code></li>
+            </ul>
+          </div>
+        </div>
+        <div class="key-point" style="text-align:center;">
+          <strong>Up Next in Day 7:</strong> Sorting &amp; Limiting Results (<code class="inline">ORDER BY</code>, <code class="inline">ASC</code>, <code class="inline">DESC</code>, <code class="inline">LIMIT</code>, and <code class="inline">DISTINCT</code>)!
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – Session Recap</span><span>Slide 31</span></div>
+    </section>
+
+    <!-- SLIDE 32: Q&A Quiz (Questions 1-4) -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 32 – Knowledge Check (Q1 – Q4)</h2>
+        <span class="tag-chip">Interactive Quiz</span>
+      </div>
+      <div class="slide-body">
+        <div class="quiz-grid">
+          <div class="quiz-card">
+            <div class="quiz-q">1. Which aggregate function finds the total of numeric values in a column?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) COUNT()</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) SUM()</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) AVG()</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) MAX()</button>
+            </div>
+            <div class="ans-reveal">Answer: B) SUM()</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">2. How does COUNT(column_name) differ from COUNT(*)?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) It counts only unique values</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) It ignores NULL values in that column</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) It works only on primary keys</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) There is no difference</button>
+            </div>
+            <div class="ans-reveal">Answer: B) It ignores NULL values in that column</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">3. If marks are 80, 90, and NULL, what does AVG(marks) return?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) 56.67</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) 85</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) 170</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) NULL</button>
+            </div>
+            <div class="ans-reveal">Answer: B) 85 — (80 + 90) / 2 because NULL is ignored</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">4. Which clause filters grouped results using COUNT(*) &gt; 3?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) WHERE</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">B) GROUP BY</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">C) HAVING</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) SELECT</button>
+            </div>
+            <div class="ans-reveal">Answer: C) HAVING</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – Quiz (Click any option to verify)</span><span>Slide 32</span></div>
+    </section>
+
+    <!-- SLIDE 33: Q&A Quiz (Questions 5-8) -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 33 – Knowledge Check (Q5 – Q8)</h2>
+        <span class="tag-chip">Interactive Quiz</span>
+      </div>
+      <div class="slide-body">
+        <div class="quiz-grid">
+          <div class="quiz-card">
+            <div class="quiz-q">5. Why is SELECT SUM(student_name) FROM students; a mistake?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) Missing WHERE clause</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) SUM() is meant for numeric values, not text</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) Missing GROUP BY</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) Table name must be capitalized</button>
+            </div>
+            <div class="ans-reveal">Answer: B) SUM() is meant for numeric values, not text</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">6. In what order are WHERE, GROUP BY, and HAVING executed?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) HAVING → GROUP BY → WHERE</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">B) GROUP BY → WHERE → HAVING</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">C) WHERE → GROUP BY → HAVING</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) WHERE → HAVING → GROUP BY</button>
+            </div>
+            <div class="ans-reveal">Answer: C) WHERE → GROUP BY → HAVING</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">7. What happens under ONLY_FULL_GROUP_BY if you run SELECT department, student_name, AVG(marks) FROM students GROUP BY department;?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, true)">A) It produces an error because student_name is ungrouped</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">B) It averages the student names</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) It returns all 10 students</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) It ignores department</button>
+            </div>
+            <div class="ans-reveal">Answer: A) Produces an error because student_name is ungrouped</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">8. Is GROUP BY strictly required whenever you use HAVING in MySQL?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) Yes, always</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) No, HAVING can treat the entire result as one group</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) Yes, unless MIN() is used</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) HAVING cannot be used in MySQL</button>
+            </div>
+            <div class="ans-reveal">Answer: B) No, HAVING can treat the entire result as one group</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – Quiz (Click any option to verify)</span><span>Slide 33</span></div>
+    </section>
+
+    <!-- SLIDE 34: Q&A Quiz (Questions 9-10) & Closing -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 34 – Knowledge Check (Q9 – Q10)</h2>
+        <span class="tag-chip">Final Review</span>
+      </div>
+      <div class="slide-body">
+        <div class="quiz-grid">
+          <div class="quiz-card">
+            <div class="quiz-q">9. Which function returns the lowest marks scored in the students table?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) LOW(marks)</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) MIN(marks)</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) BOTTOM(marks)</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) AVG(marks)</button>
+            </div>
+            <div class="ans-reveal">Answer: B) MIN(marks) (Returns 65)</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">10. Which query finds the highest marks in each department?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) SELECT MAX(marks) FROM students;</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) SELECT department, MAX(marks) FROM students GROUP BY department;</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) SELECT department, MAX(marks) FROM students HAVING department;</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) SELECT department, HIGH(marks) FROM students;</button>
+            </div>
+            <div class="ans-reveal">Answer: B) SELECT department, MAX(marks) FROM students GROUP BY department;</div>
+          </div>
+        </div>
+        <div class="card-box" style="text-align:center; margin-top:10px;">
+          <h3>Great Job Completing Day 6!</h3>
+          <p>Practice all 12 queries in MySQL Workbench / CLI before Day 7.</p>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 6 – MySQL Aggregate Functions</span><span>Slide 34</span></div>
+    </section>
+
+  </main>
+
+  <!-- Slide Navigator Modal -->
+  <div class="modal-backdrop" id="indexModal" onclick="if(event.target===this) toggleIndex()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="color:var(--blue-900); font-size:1.3rem;">Jump to Slide</h3>
+        <button class="btn" onclick="toggleIndex()">✕ Close</button>
+      </div>
+      <div class="index-grid" id="indexGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    const progressBar = document.getElementById('progressBar');
+    const indexModal = document.getElementById('indexModal');
+    const indexGrid = document.getElementById('indexGrid');
+    let current = 0;
+
+    function showSlide(n) {
+      slides[current].classList.remove('active');
+      current = (n + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      slides[current].scrollTop = 0;
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+    }
+
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    function toggleIndex() {
+      indexModal.classList.toggle('open');
+    }
+
+    function buildIndex() {
+      slides.forEach((s, idx) => {
+        const h = s.querySelector('h1, h2');
+        const title = h ? h.textContent : `Slide ${idx + 1}`;
+        const btn = document.createElement('button');
+        btn.className = 'index-item';
+        btn.textContent = `${idx + 1}. ${title.replace(/^Slide \d+\s*[–-]\s*/i, '')}`;
+        btn.onclick = () => {
+          showSlide(idx);
+          toggleIndex();
+        };
+        indexGrid.appendChild(btn);
+      });
+    }
+
+    function copyCode(btn) {
+      const pre = btn.closest('.code-wrap').querySelector('pre');
+      navigator.clipboard.writeText(pre.innerText);
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1400);
+    }
+
+    function checkAns(btn, isCorrect) {
+      const card = btn.closest('.quiz-card');
+      const opts = card.querySelectorAll('.quiz-opt');
+      opts.forEach(o => o.classList.remove('correct', 'wrong'));
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      card.querySelector('.ans-reveal').style.display = 'block';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+      if (e.key === 'Escape' && indexModal.classList.contains('open')) toggleIndex();
+    });
+
+    buildIndex();
+    showSlide(0);
+  </script>
+</body>
+</html>
