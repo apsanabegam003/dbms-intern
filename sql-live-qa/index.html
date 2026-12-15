@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THIRANX LIVE SQL LAB — 40 Simple Questions (One DB, One Table)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        navyText: '#0F172A',
+                        royalBlue: '#2563EB',
+                        violetAccent: '#7C3AED',
+                        emeraldReveal: '#059669',
+                        amberCue: '#D97706',
+                        softSlate: '#F8FAFC',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Clean slim scrollbars for drawers & code blocks */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Slide transition animation */
+        .slide-enter {
+            animation: slideFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.996);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Answer reveal animation */
+        .answer-reveal {
+            animation: expandDown 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes expandDown {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-softSlate text-navyText font-sans antialiased selection:bg-blue-100 selection:text-blue-900 w-screen h-screen flex flex-col overflow-hidden">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 px-4 sm:px-7 py-2.5 flex items-center justify-between shadow-sm z-20 shrink-0">
+        <!-- Brand Badge -->
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-royalBlue to-violetAccent flex items-center justify-center text-white font-bold shadow-md shadow-blue-600/20 shrink-0">
+                <i class="fa-solid fa-database text-sm"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="font-display font-extrabold text-navyText text-xs sm:text-sm tracking-wide uppercase">THIRANX LIVE SQL LAB</span>
+                    <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 text-royalBlue font-mono text-[11px] font-semibold border border-blue-200">
+                        thiranx_db.students
+                    </span>
+                </div>
+                <p class="text-[11px] text-slate-500 hidden sm:block">1-Hour Live MySQL Workbench Q&A • 40 Simple Questions • Zero Hints</p>
+            </div>
+        </div>
+
+        <!-- Center Active Module Pill -->
+        <div class="hidden md:flex items-center">
+            <span id="roundBadge" class="px-3.5 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-blue-50 text-royalBlue border border-blue-200">
+                Session Roadmap
+            </span>
+        </div>
+
+        <!-- Right Controls: Module Jump (M), Live Table Snapshot (T), Progress Counter -->
+        <div class="flex items-center gap-2">
+            <button onclick="toggleJumpDrawer()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition-all border border-slate-200 cursor-pointer" title="Module & Question Jump Grid (M)">
+                <i class="fa-solid fa-layer-group text-royalBlue"></i>
+                <span class="hidden sm:inline">Modules</span>
+                <kbd class="hidden lg:inline-block px-1.5 py-0.2 bg-white border border-slate-300 rounded text-[10px] font-mono text-slate-500">M</kbd>
+            </button>
+
+            <button onclick="toggleTableDrawer()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violetAccent font-semibold text-xs sm:text-sm transition-all border border-violet-200 cursor-pointer" title="Live Table Snapshot & Reset Script (T)">
+                <i class="fa-solid fa-table"></i>
+                <span>Live Table Snapshot</span>
+                <kbd class="hidden lg:inline-block px-1.5 py-0.2 bg-white border border-violet-200 rounded text-[10px] font-mono text-violetAccent">T</kbd>
+            </button>
+
+            <button onclick="toggleJumpDrawer()" class="px-3 py-1.5 rounded-xl bg-navyText text-white font-mono font-bold text-xs sm:text-sm min-w-[76px] text-center hover:bg-slate-800 transition-colors cursor-pointer" title="Click to jump slides">
+                <span id="slideCounter">1 / 42</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Top Progress Bar -->
+    <div class="w-full bg-slate-200 h-1 shrink-0">
+        <div id="progressBar" class="bg-gradient-to-r from-royalBlue to-violetAccent h-1 transition-all duration-300" style="width: 2.38%;"></div>
+    </div>
+
+    <!-- Main Presentation Stage -->
+    <main class="flex-1 overflow-y-auto flex items-center justify-center p-3 sm:p-5 lg:p-6 relative">
+        <div id="slideContainer" class="w-full max-w-5xl mx-auto">
+            <!-- Dynamic Slide Content Rendered Here -->
+        </div>
+    </main>
+
+    <!-- Bottom Controls & Shortcut Footer -->
+    <footer class="bg-white border-t border-slate-200 px-4 sm:px-7 py-2 flex items-center justify-between shrink-0 z-20">
+        <!-- Keyboard Shortcut Legend -->
+        <div class="hidden md:flex items-center gap-4 text-xs text-slate-500">
+            <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-700 font-mono text-[11px]">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-700 font-mono text-[11px]">→</kbd> Navigate</span>
+            <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-700 font-mono text-[11px]">Space</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-700 font-mono text-[11px]">R</kbd> Reveal Answer</span>
+            <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-700 font-mono text-[11px]">T</kbd> Table Snapshot</span>
+            <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-700 font-mono text-[11px]">M</kbd> Module Jump</span>
+        </div>
+
+        <!-- Mobile Module Pill -->
+        <div class="md:hidden">
+            <span id="mobileRoundBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-royalBlue border border-blue-200">
+                Roadmap
+            </span>
+        </div>
+
+        <!-- Prev / Next Buttons -->
+        <div class="flex items-center gap-2.5 ml-auto md:ml-0">
+            <button id="prevBtn" onclick="prevSlide()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 font-semibold text-xs sm:text-sm transition-all shadow-sm cursor-pointer">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Prev</span>
+            </button>
+
+            <button id="nextBtn" onclick="nextSlide()" class="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-royalBlue hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-xs sm:text-sm transition-all shadow-sm shadow-blue-600/20 cursor-pointer">
+                <span>Next</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Module & Question Jump Navigator Modal (M Key) -->
+    <div id="jumpDrawer" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[88vh] flex flex-col overflow-hidden slide-enter">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-royalBlue text-white flex items-center justify-center">
+                        <i class="fa-solid fa-compass text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-navyText text-base sm:text-lg">60-Minute Lab Slide Navigator (42 Slides)</h3>
+                        <p class="text-xs text-slate-500">Click any question to jump directly • Press <kbd class="px-1 bg-white border rounded">Esc</kbd> or <kbd class="px-1 bg-white border rounded">M</kbd> to close</p>
+                    </div>
+                </div>
+                <button onclick="toggleJumpDrawer()" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="jumpGrid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Table Snapshot Drawer (T Key) -->
+    <div id="tableDrawer" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden slide-enter">
+            <!-- Header -->
+            <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-violetAccent text-white flex items-center justify-center">
+                        <i class="fa-solid fa-table-cells text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-navyText text-base sm:text-lg">Live Table Snapshot (`thiranx_db.students`)</h3>
+                        <p class="text-xs text-slate-500">Exact 7-row state after Q18 (All columns populated — zero NULL values)</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="copyFullResetSQL()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-royalBlue to-violetAccent text-white hover:opacity-95 text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copy Full Reset Script (Up to Q18)</span>
+                    </button>
+                    <button onclick="toggleTableDrawer()" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors cursor-pointer">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="p-6 overflow-y-auto space-y-5">
+                <!-- Timeline Evolution Pills -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200">
+                        <span class="font-bold text-royalBlue uppercase block mb-1">Stage 1: Module 1 (Q1–Q8)</span>
+                        <p class="text-slate-700 leading-relaxed">Created <code class="font-mono font-semibold">thiranx_db</code> & <code class="font-mono font-semibold">students</code>, added <code class="font-mono">fees_paid</code>, renamed <code class="font-mono">marks → score</code>, resized <code class="font-mono">name</code>.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-violet-50/70 border border-violet-200">
+                        <span class="font-bold text-violetAccent uppercase block mb-1">Stage 2: Module 2 (Q9–Q18)</span>
+                        <p class="text-slate-700 leading-relaxed">Inserted 8 rows (101–108), updated Arun (101) score to <code class="font-mono font-semibold">92</code>, updated Priya (102), deleted row <code class="font-mono font-semibold">108</code>.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                        <span class="font-bold text-emeraldReveal uppercase block mb-1">Stage 3: Modules 3 & 4 (Q19–Q40)</span>
+                        <p class="text-slate-700 leading-relaxed">7 clean student rows active below — every cell has a valid, non-null value.</p>
+                    </div>
+                </div>
+
+                <!-- Exact 7-Row Active Snapshot Table -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-navyText text-sm flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-violet-100 text-violetAccent font-mono text-xs">students</span>
+                            <span class="text-xs font-normal text-slate-500">Active 7-Row Dataset for Modules 3 & 4 (Q19–Q40)</span>
+                        </h4>
+                    </div>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 font-mono text-xs border-b border-slate-200">
+                                    <th class="py-2.5 px-3.5">student_id (PK)</th>
+                                    <th class="py-2.5 px-3.5">name</th>
+                                    <th class="py-2.5 px-3.5">course</th>
+                                    <th class="py-2.5 px-3.5">score</th>
+                                    <th class="py-2.5 px-3.5">city</th>
+                                    <th class="py-2.5 px-3.5">fees_paid</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 font-mono text-xs">
+                                <tr class="bg-emerald-50/40"><td class="py-2 px-3.5 font-bold">101</td><td class="py-2 px-3.5">Arun</td><td class="py-2 px-3.5">MySQL</td><td class="py-2 px-3.5 text-emeraldReveal font-bold">92</td><td class="py-2 px-3.5">Chennai</td><td class="py-2 px-3.5">5000</td></tr>
+                                <tr class="bg-emerald-50/40"><td class="py-2 px-3.5 font-bold">102</td><td class="py-2 px-3.5">Priya</td><td class="py-2 px-3.5">Python</td><td class="py-2 px-3.5">92</td><td class="py-2 px-3.5 text-emeraldReveal font-bold">Coimbatore</td><td class="py-2 px-3.5 text-emeraldReveal font-bold">6500</td></tr>
+                                <tr><td class="py-2 px-3.5 font-bold">103</td><td class="py-2 px-3.5">Bala</td><td class="py-2 px-3.5">MySQL</td><td class="py-2 px-3.5">78</td><td class="py-2 px-3.5">Chennai</td><td class="py-2 px-3.5">5000</td></tr>
+                                <tr><td class="py-2 px-3.5 font-bold">104</td><td class="py-2 px-3.5">Divya</td><td class="py-2 px-3.5">Java</td><td class="py-2 px-3.5">88</td><td class="py-2 px-3.5">Madurai</td><td class="py-2 px-3.5">5500</td></tr>
+                                <tr><td class="py-2 px-3.5 font-bold">105</td><td class="py-2 px-3.5">Karthik</td><td class="py-2 px-3.5">Python</td><td class="py-2 px-3.5">95</td><td class="py-2 px-3.5">Chennai</td><td class="py-2 px-3.5">6000</td></tr>
+                                <tr><td class="py-2 px-3.5 font-bold">106</td><td class="py-2 px-3.5">Anitha</td><td class="py-2 px-3.5">MySQL</td><td class="py-2 px-3.5">64</td><td class="py-2 px-3.5">Madurai</td><td class="py-2 px-3.5">4500</td></tr>
+                                <tr><td class="py-2 px-3.5 font-bold">107</td><td class="py-2 px-3.5">Vignesh</td><td class="py-2 px-3.5">Java</td><td class="py-2 px-3.5">71</td><td class="py-2 px-3.5">Salem</td><td class="py-2 px-3.5">5000</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-14 right-6 bg-navyText text-white px-4 py-2 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMsg">Copied SQL to clipboard!</span>
+    </div>
+
+    <script>
+        // Full Reset SQL Script (Rebuilds exact clean 7-row state up to Q18 — zero NULLs)
+        const fullResetSQL = `-- ==========================================================
+-- THIRANX LIVE SQL LAB — Full Reset Script (Up to Q18 State)
+-- ==========================================================
+DROP DATABASE IF EXISTS thiranx_db;
+CREATE DATABASE thiranx_db;
+USE thiranx_db;
+
+CREATE TABLE students (
+    student_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    course VARCHAR(30),
+    marks INT,
+    city VARCHAR(30)
+);
+
+ALTER TABLE students ADD fees_paid INT;
+ALTER TABLE students RENAME COLUMN marks TO score;
+ALTER TABLE students MODIFY COLUMN name VARCHAR(100);
+
+INSERT INTO students VALUES (101, 'Arun', 'MySQL', 85, 'Chennai', 5000);
+
+INSERT INTO students (student_id, name, course, score, city, fees_paid)
+VALUES (102, 'Priya', 'Python', 92, 'Madurai', 6000);
+
+INSERT INTO students (student_id, name, course, score, city, fees_paid) VALUES
+(103, 'Bala', 'MySQL', 78, 'Chennai', 5000),
+(104, 'Divya', 'Java', 88, 'Madurai', 5500),
+(105, 'Karthik', 'Python', 95, 'Chennai', 6000),
+(106, 'Anitha', 'MySQL', 64, 'Madurai', 4500),
+(107, 'Vignesh', 'Java', 71, 'Salem', 5000),
+(108, 'TestUser', 'Python', 50, 'Salem', 4000);
+
+UPDATE students SET score = 92 WHERE student_id = 101;
+UPDATE students SET city = 'Coimbatore', fees_paid = 6500 WHERE student_id = 102;
+DELETE FROM students WHERE student_id = 108;
+
+SELECT * FROM students;`;
+
+        // Complete 42-Slide Curriculum (40 Simple, Hint-Free, NULL-Free Questions + Title + Bonus)
+        const slides = [
+            // SLIDE 1: Title & 60-Minute Session Roadmap
+            {
+                type: 'title',
+                module: 'Session Roadmap',
+                title: 'One Database. One Table. 40 Live SQL Questions.',
+                subtitle: 'Build `thiranx_db.students` step by step from a blank MySQL Workbench screen and solve 40 simple, practical SQL tasks — zero keyword hints, zero NULL values!',
+                workflow: [
+                    '1. Read Question',
+                    '2. Students Dictate SQL',
+                    '3. Run Live in Workbench',
+                    '4. Press Space / R to Reveal'
+                ],
+                roadmap: [
+                    {
+                        mod: 'Module 1 • Q1–Q8 (12 mins)',
+                        title: 'Database & Table Setup',
+                        desc: 'Create & select `thiranx_db`, create `students`, check structure, add `fees_paid`, rename `marks` to `score`, resize `name`, and list tables.',
+                        accent: 'blue'
+                    },
+                    {
+                        mod: 'Module 2 • Q9–Q18 (15 mins)',
+                        title: 'Inserting, Viewing, Updating & Deleting',
+                        desc: 'Insert rows (with & without column names), view columns & aliases, test duplicate ID error, update records, and delete dummy row 108.',
+                        accent: 'violet'
+                    },
+                    {
+                        mod: 'Module 3 • Q19–Q31 (18 mins)',
+                        title: 'Simple Filtering, Sorting & Counting',
+                        desc: 'Filter by city, score, AND/OR/NOT, ranges, name patterns, unique cities, top/bottom rankings, and row counts.',
+                        accent: 'blue'
+                    },
+                    {
+                        mod: 'Module 4 • Q32–Q40 + Bonus (15 mins)',
+                        title: 'Math Aggregates, Grouping, Having & Traps',
+                        desc: 'Calculate totals & averages, group by course & city, filter groups, spot a classic grouping error, and check execution order.',
+                        accent: 'violet'
+                    }
+                ]
+            },
+
+            // ================= MODULE 1: DATABASE & TABLE SETUP (Q1–Q8) =================
+            {
+                type: 'question',
+                qNum: 1,
+                module: 'Module 1: Database & Table Setup',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q1 • Create Database',
+                stageBadge: 'Empty Workbench → Creating thiranx_db',
+                question: 'Create a new database named `thiranx_db`.',
+                codePrompt: null,
+                answerQuery: 'CREATE DATABASE thiranx_db;',
+                workbenchOutput: 'Query OK, 1 row affected — Database `thiranx_db` created.',
+                explanation: [
+                    'CREATE DATABASE creates a fresh database container on your MySQL server.',
+                    'Refresh the Schemas panel in MySQL Workbench to see `thiranx_db` appear.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 2,
+                module: 'Module 1: Database & Table Setup',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q2 • Select Database',
+                stageBadge: 'Database created → Selecting thiranx_db',
+                question: 'Select `thiranx_db` as the active database so all our tables and queries run inside it.',
+                codePrompt: null,
+                answerQuery: 'USE thiranx_db;',
+                workbenchOutput: 'Query OK, 0 rows affected — `thiranx_db` is now bold in the Schemas sidebar.',
+                explanation: [
+                    'USE database_name switches your active session context to that database.',
+                    'Without running USE, MySQL will not know which database to create tables in.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 3,
+                module: 'Module 1: Database & Table Setup',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q3 • Create Table',
+                stageBadge: 'Inside thiranx_db → Creating students',
+                question: 'Create a table named `students` with 5 columns: `student_id` (integer primary key), `name` (text up to 50 characters), `course` (text up to 30 characters), `marks` (integer), and `city` (text up to 30 characters).',
+                codePrompt: null,
+                answerQuery: 'CREATE TABLE students (\n    student_id INT PRIMARY KEY,\n    name VARCHAR(50),\n    course VARCHAR(30),\n    marks INT,\n    city VARCHAR(30)\n);',
+                workbenchOutput: 'Query OK, 0 rows affected — Table `students` created with 5 columns.',
+                explanation: [
+                    'INT stores whole numbers, and VARCHAR(n) stores text up to `n` characters.',
+                    'PRIMARY KEY uniquely identifies each row and blocks duplicate `student_id` values.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 4,
+                module: 'Module 1: Database & Table Setup',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q4 • View Table Structure',
+                stageBadge: 'Table: students (5 columns)',
+                question: 'Display the column names, data types, and key details of the `students` table.',
+                codePrompt: null,
+                answerQuery: 'DESCRIBE students;\n-- Shortcut:\nDESC students;',
+                workbenchOutput: 'Shows 5 rows: student_id (INT, PRI), name (VARCHAR(50)), course (VARCHAR(30)), marks (INT), city (VARCHAR(30)).',
+                explanation: [
+                    'DESCRIBE (or DESC) inspects the column blueprint of a table.',
+                    'Always check column names and types before inserting records.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 5,
+                module: 'Module 1: Database & Table Setup',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q5 • Add New Column',
+                stageBadge: 'Table: students → Adding 6th column',
+                question: 'Add a new integer column named `fees_paid` to the `students` table.',
+                codePrompt: null,
+                answerQuery: 'ALTER TABLE students\nADD fees_paid INT;',
+                workbenchOutput: 'Query OK, 0 rows affected — `students` now has 6 columns.',
+                explanation: [
+                    'ALTER TABLE modifies an existing table structure without deleting the table.',
+                    'ADD fees_paid INT appends the new integer column to the end of `students`.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 6,
+                module: 'Module 1: Database & Table Setup',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q6 • Rename Column',
+                stageBadge: 'Table: students (6 columns) → Renaming marks',
+                question: 'Rename the column `marks` to `score` in the `students` table.',
+                codePrompt: null,
+                answerQuery: 'ALTER TABLE students\nRENAME COLUMN marks TO score;\n\n-- Alternative:\n-- ALTER TABLE students CHANGE marks score INT;',
+                workbenchOutput: 'Query OK, 0 rows affected — Columns are now: student_id, name, course, score, city, fees_paid.',
+                explanation: [
+                    'ALTER TABLE ... RENAME COLUMN old_name TO new_name renames a column cleanly in MySQL 8.0+.',
+                    'CHANGE marks score INT also works if you restate the column data type.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 7,
+                module: 'Module 1: Database & Table Setup',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q7 • Resize Column',
+                stageBadge: 'Table: students (6 columns) → Resizing name',
+                question: 'Increase the maximum text length of the `name` column from `50` characters to `100` characters.',
+                codePrompt: null,
+                answerQuery: 'ALTER TABLE students\nMODIFY COLUMN name VARCHAR(100);',
+                workbenchOutput: 'Query OK, 0 rows affected — `name` column updated to VARCHAR(100).',
+                explanation: [
+                    'MODIFY COLUMN changes a column’s data type or character length while keeping the same column name.',
+                    'Existing data stays safe when expanding column size.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 8,
+                module: 'Module 1: Database & Table Setup',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q8 • List All Tables',
+                stageBadge: 'Inside thiranx_db → Checking tables',
+                question: 'List all tables currently present inside the active `thiranx_db` database.',
+                codePrompt: null,
+                answerQuery: 'SHOW TABLES;',
+                workbenchOutput: 'Displays 1 table: `students` under `Tables_in_thiranx_db`.',
+                explanation: [
+                    'SHOW TABLES lists every table inside the currently selected database.',
+                    'Useful for verifying that your table was created in the right schema.'
+                ]
+            },
+
+            // ================= MODULE 2: INSERTING, VIEWING, UPDATING & DELETING (Q9–Q18) =================
+            {
+                type: 'question',
+                qNum: 9,
+                module: 'Module 2: Inserting, Viewing, Updating & Deleting',
+                moduleColor: 'violet',
+                difficulty: 'Easy',
+                tag: 'Q9 • Insert Without Column Names',
+                stageBadge: 'students (0 rows → 1 row)',
+                question: 'Add the first student record `(101, \'Arun\', \'MySQL\', 85, \'Chennai\', 5000)` WITHOUT writing column names in the query.',
+                codePrompt: null,
+                answerQuery: 'INSERT INTO students\nVALUES (101, \'Arun\', \'MySQL\', 85, \'Chennai\', 5000);',
+                workbenchOutput: 'Query OK, 1 row affected — Arun (101) added.',
+                explanation: [
+                    'When you provide values for ALL 6 columns in the exact table order, column names are optional.',
+                    'If you miss even one value or swap the order, MySQL will throw an error.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 10,
+                module: 'Module 2: Inserting, Viewing, Updating & Deleting',
+                moduleColor: 'violet',
+                difficulty: 'Easy',
+                tag: 'Q10 • Insert With Column Names',
+                stageBadge: 'students (1 row → 2 rows)',
+                question: 'Add the second student record `(102, \'Priya\', \'Python\', 92, \'Madurai\', 6000)` by explicitly listing all column names.',
+                codePrompt: null,
+                answerQuery: 'INSERT INTO students (student_id, name, course, score, city, fees_paid)\nVALUES (102, \'Priya\', \'Python\', 92, \'Madurai\', 6000);',
+                workbenchOutput: 'Query OK, 1 row affected — Priya (102) added.',
+                explanation: [
+                    'Listing column names makes your query self-documenting and safe against column-order mistakes.',
+                    'Text values use single quotes (`\'Priya\'`), while numbers (`102`, `92`, `6000`) do not.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 11,
+                module: 'Module 2: Inserting, Viewing, Updating & Deleting',
+                moduleColor: 'violet',
+                difficulty: 'Easy',
+                tag: 'Q11 • Insert Multiple Rows',
+                stageBadge: 'students (2 rows → 8 rows)',
+                question: 'Insert 6 more student records in a single query (`103` Bala, `\'MySQL\'`, `78`, `\'Chennai\'`, `5000`; `104` Divya, `\'Java\'`, `88`, `\'Madurai\'`, `5500`; `105` Karthik, `\'Python\'`, `95`, `\'Chennai\'`, `6000`; `106` Anitha, `\'MySQL\'`, `64`, `\'Madurai\'`, `4500`; `107` Vignesh, `\'Java\'`, `71`, `\'Salem\'`, `5000`; `108` TestUser, `\'Python\'`, `50`, `\'Salem\'`, `4000`).',
+                codePrompt: null,
+                answerQuery: 'INSERT INTO students (student_id, name, course, score, city, fees_paid) VALUES\n(103, \'Bala\', \'MySQL\', 78, \'Chennai\', 5000),\n(104, \'Divya\', \'Java\', 88, \'Madurai\', 5500),\n(105, \'Karthik\', \'Python\', 95, \'Chennai\', 6000),\n(106, \'Anitha\', \'MySQL\', 64, \'Madurai\', 4500),\n(107, \'Vignesh\', \'Java\', 71, \'Salem\', 5000),\n(108, \'TestUser\', \'Python\', 50, \'Salem\', 4000);',
+                workbenchOutput: 'Query OK, 6 rows affected — Total 8 complete student records in `students`.',
+                explanation: [
+                    'Multiple rows can be inserted in one statement by separating each value row with a comma.',
+                    'Place only one semicolon at the very end of the query.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 12,
+                module: 'Module 2: Inserting, Viewing, Updating & Deleting',
+                moduleColor: 'violet',
+                difficulty: 'Easy',
+                tag: 'Q12 • View All Data',
+                stageBadge: 'students (8 rows)',
+                question: 'Display all rows and all columns from the `students` table.',
+                codePrompt: null,
+                answerQuery: 'SELECT * FROM students;',
+                workbenchOutput: 'Displays all 8 rows (IDs 101 to 108) and all 6 columns.',
+                explanation: [
+                    'SELECT * fetches every column and every row from the table.',
+                    'Great for verifying inserted data in small tables.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 13,
+                module: 'Module 2: Inserting, Viewing, Updating & Deleting',
+                moduleColor: 'violet',
+                difficulty: 'Easy',
+                tag: 'Q13 • View Specific Columns',
+                stageBadge: 'students (8 rows)',
+                question: 'Display only the `name`, `course`, and `score` columns for all students.',
+                codePrompt: null,
+                answerQuery: 'SELECT name, course, score\nFROM students;',
+                workbenchOutput: 'Displays 8 rows with only 3 columns: `name`, `course`, and `score`.',
+                explanation: [
+                    'Separate column names with commas right after SELECT to retrieve only the columns you need.',
+                    'Selecting specific columns keeps output clean and improves query performance.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 14,
+                module: 'Module 2: Inserting, Viewing, Updating & Deleting',
+                moduleColor: 'violet',
+                difficulty: 'Easy',
+                tag: 'Q14 • Custom Column Headers',
+                stageBadge: 'students (8 rows)',
+                question: 'Display `name` as `Student Name` and `course` as `Course Enrolled` in the output grid.',
+                codePrompt: null,
+                answerQuery: 'SELECT name AS `Student Name`,\n       course AS `Course Enrolled`\nFROM students;',
+                workbenchOutput: 'Result headers show `Student Name` and `Course Enrolled` instead of raw column names.',
+                explanation: [
+                    'The AS keyword gives a temporary display name (alias) to a column in the result grid.',
+                    'When an alias contains spaces, wrap it in backticks or quotes; single-word aliases need no quotes.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 15,
+                module: 'Module 2: Inserting, Viewing, Updating & Deleting',
+                moduleColor: 'violet',
+                difficulty: 'Medium',
+                tag: 'Q15 • Duplicate ID Check',
+                stageBadge: 'students (8 rows) → Testing Primary Key',
+                question: 'What happens if you try to insert a new student with an existing `student_id = 101` (`(101, \'Surya\', \'Java\', 80, \'Salem\', 5000)`)? Test it in Workbench!',
+                codePrompt: null,
+                answerQuery: 'INSERT INTO students\nVALUES (101, \'Surya\', \'Java\', 80, \'Salem\', 5000);',
+                workbenchOutput: 'Error Code 1062: Duplicate entry \'101\' for key \'students.PRIMARY\' — Row is blocked!',
+                explanation: [
+                    'Because `student_id` is the PRIMARY KEY, every student must have a unique ID.',
+                    'MySQL rejects duplicate primary keys immediately to protect data integrity.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 16,
+                module: 'Module 2: Inserting, Viewing, Updating & Deleting',
+                moduleColor: 'violet',
+                difficulty: 'Easy',
+                tag: 'Q16 • Update Single Column',
+                stageBadge: 'students (8 rows) → Updating ID 101',
+                question: 'Update Arun\'s (`student_id = 101`) `score` from `85` to `92`.',
+                codePrompt: null,
+                answerQuery: 'UPDATE students\nSET score = 92\nWHERE student_id = 101;',
+                workbenchOutput: 'Query OK, 1 row affected — Arun (101) score is now 92.',
+                explanation: [
+                    'UPDATE ... SET modifies values in existing rows.',
+                    'Filtering by `WHERE student_id = 101` ensures only Arun’s row is changed.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 17,
+                module: 'Module 2: Inserting, Viewing, Updating & Deleting',
+                moduleColor: 'violet',
+                difficulty: 'Medium',
+                tag: 'Q17 • Update Two Columns Together',
+                stageBadge: 'students (8 rows) → Updating ID 102',
+                question: 'For Priya (`student_id = 102`), update both her `city` to `\'Coimbatore\'` and her `fees_paid` to `6500` in a single query.',
+                codePrompt: null,
+                answerQuery: 'UPDATE students\nSET city = \'Coimbatore\', fees_paid = 6500\nWHERE student_id = 102;',
+                workbenchOutput: 'Query OK, 1 row affected — Priya (102) now has city = Coimbatore and fees_paid = 6500.',
+                explanation: [
+                    'Separate multiple column assignments inside SET with a comma (never use AND inside SET).',
+                    'Keep this updated state — we will use Priya’s Coimbatore record in Module 3 and Module 4!'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 18,
+                module: 'Module 2: Inserting, Viewing, Updating & Deleting',
+                moduleColor: 'violet',
+                difficulty: 'Easy',
+                tag: 'Q18 • Delete a Row',
+                stageBadge: 'students (8 rows → 7 clean rows)',
+                question: 'Delete the dummy record where `student_id` is `108` (`TestUser`), leaving 7 clean student rows.',
+                codePrompt: null,
+                answerQuery: 'DELETE FROM students\nWHERE student_id = 108;',
+                workbenchOutput: 'Query OK, 1 row affected — 7 clean student records remain (IDs 101 to 107).',
+                explanation: [
+                    'DELETE FROM removes rows matching the WHERE condition.',
+                    'Never run DELETE FROM students without a WHERE clause, or all rows will be erased!'
+                ]
+            },
+
+            // ================= MODULE 3: SIMPLE FILTERING, SORTING & AGGREGATES (Q19–Q31) =================
+            {
+                type: 'question',
+                qNum: 19,
+                module: 'Module 3: Simple Filtering, Sorting & Counting',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q19 • Filter by City',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Display all students who live in `\'Chennai\'`.',
+                codePrompt: null,
+                answerQuery: 'SELECT *\nFROM students\nWHERE city = \'Chennai\';',
+                workbenchOutput: 'Returns 3 rows: Arun (101), Bala (103), Karthik (105).',
+                explanation: [
+                    'WHERE filters rows and returns only records where `city` equals `\'Chennai\'`.',
+                    'Text comparisons require single quotes around `\'Chennai\'`.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 20,
+                module: 'Module 3: Simple Filtering, Sorting & Counting',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q20 • Filter by Score',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Display all students who scored strictly more than `85`.',
+                codePrompt: null,
+                answerQuery: 'SELECT *\nFROM students\nWHERE score > 85;',
+                workbenchOutput: 'Returns 4 rows: Arun (92), Priya (92), Divya (88), Karthik (95).',
+                explanation: [
+                    '`>` checks strictly greater than `85` (so `85` itself would not be included).',
+                    'Use `>=` if you want to include `85` as well.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 21,
+                module: 'Module 3: Simple Filtering, Sorting & Counting',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q21 • Combine Two Conditions',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Display all `\'MySQL\'` students who scored `80` or above.',
+                codePrompt: null,
+                answerQuery: 'SELECT *\nFROM students\nWHERE course = \'MySQL\' AND score >= 80;',
+                workbenchOutput: 'Returns 1 row: Arun (101, MySQL, score 92). Bala (78) and Anitha (64) are filtered out.',
+                explanation: [
+                    'AND combines two conditions so both must be true for a row to appear.',
+                    'Arun is the only MySQL student with a score >= 80.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 22,
+                module: 'Module 3: Simple Filtering, Sorting & Counting',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q22 • Match Either City',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Display all students who live in either `\'Chennai\'` or `\'Madurai\'`.',
+                codePrompt: null,
+                answerQuery: '-- Option 1:\nSELECT * FROM students\nWHERE city IN (\'Chennai\', \'Madurai\');\n\n-- Option 2:\n-- SELECT * FROM students WHERE city = \'Chennai\' OR city = \'Madurai\';',
+                workbenchOutput: 'Returns 5 rows: Arun, Bala, Karthik (Chennai) + Divya, Anitha (Madurai).',
+                explanation: [
+                    'Both `IN (\'Chennai\', \'Madurai\')` and `OR` match rows belonging to either city.',
+                    'IN is cleaner and shorter when checking multiple values on the same column.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 23,
+                module: 'Module 3: Simple Filtering, Sorting & Counting',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q23 • Exclude a Course',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Display all students whose `course` is NOT `\'MySQL\'`.',
+                codePrompt: null,
+                answerQuery: 'SELECT *\nFROM students\nWHERE course != \'MySQL\';\n\n-- Alternatives: WHERE course <> \'MySQL\' or WHERE NOT course = \'MySQL\'',
+                workbenchOutput: 'Returns 4 rows: Priya (Python), Divya (Java), Karthik (Python), Vignesh (Java).',
+                explanation: [
+                    '`!=` and `<>` both mean "not equal to" in SQL.',
+                    'All Python and Java students are returned.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 24,
+                module: 'Module 3: Simple Filtering, Sorting & Counting',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q24 • Score Range Filter',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Display all students whose `score` is from `75` to `90` (including both `75` and `90`).',
+                codePrompt: null,
+                answerQuery: '-- Option 1:\nSELECT * FROM students\nWHERE score BETWEEN 75 AND 90;\n\n-- Option 2:\n-- SELECT * FROM students WHERE score >= 75 AND score <= 90;',
+                workbenchOutput: 'Returns 2 rows: Bala (103, score 78) and Divya (104, score 88).',
+                explanation: [
+                    'BETWEEN 75 AND 90 includes both boundary values (`75` and `90`).',
+                    'Equivalent to writing `score >= 75 AND score <= 90`.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 25,
+                module: 'Module 3: Simple Filtering, Sorting & Counting',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q25 • Starts With Letter',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Display all students whose `name` starts with the letter `\'A\'`.',
+                codePrompt: null,
+                answerQuery: 'SELECT *\nFROM students\nWHERE name LIKE \'A%\';',
+                workbenchOutput: 'Returns 2 rows: Arun (101) and Anitha (106).',
+                explanation: [
+                    'LIKE matches text patterns.',
+                    '`\'A%\'` matches any name starting with `A` followed by zero or more characters.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 26,
+                module: 'Module 3: Simple Filtering, Sorting & Counting',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q26 • Ends With Letter',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Display all students whose `name` ends with the letter `\'a\'`.',
+                codePrompt: null,
+                answerQuery: 'SELECT *\nFROM students\nWHERE name LIKE \'%a\';',
+                workbenchOutput: 'Returns 4 rows: Priya (102), Bala (103), Divya (104), Anitha (106).',
+                explanation: [
+                    'Placing `%` at the beginning (`\'%a\'`) matches any characters before the final letter `\'a\'`.',
+                    'Notice how `\'A%\'` checks the start while `\'%a\'` checks the end.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 27,
+                module: 'Module 3: Simple Filtering, Sorting & Counting',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q27 • Unique Cities',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'List all unique cities our students belong to (without repeating duplicate city names).',
+                codePrompt: null,
+                answerQuery: 'SELECT DISTINCT city\nFROM students;',
+                workbenchOutput: 'Returns 4 unique cities: Chennai, Coimbatore, Madurai, Salem.',
+                explanation: [
+                    'DISTINCT removes duplicate values from the selected column.',
+                    'Even though 3 students are from Chennai, Chennai appears only once.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 28,
+                module: 'Module 3: Simple Filtering, Sorting & Counting',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q28 • Sort Highest to Lowest',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Display all students arranged from highest `score` to lowest `score`.',
+                codePrompt: null,
+                answerQuery: 'SELECT *\nFROM students\nORDER BY score DESC;',
+                workbenchOutput: 'Sorted order: Karthik (95), Arun (92), Priya (92), Divya (88), Bala (78), Vignesh (71), Anitha (64).',
+                explanation: [
+                    'ORDER BY sorts query results.',
+                    'DESC sorts from largest to smallest (descending), while ASC sorts smallest to largest.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 29,
+                module: 'Module 3: Simple Filtering, Sorting & Counting',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q29 • Top 3 Scorers',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Display only the top 3 highest-scoring students.',
+                codePrompt: null,
+                answerQuery: 'SELECT *\nFROM students\nORDER BY score DESC\nLIMIT 3;',
+                workbenchOutput: 'Returns 3 rows: Karthik (95), Arun (92), Priya (92).',
+                explanation: [
+                    'First ORDER BY score DESC puts the highest scores at the top.',
+                    'Then LIMIT 3 keeps only the first 3 rows.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 30,
+                module: 'Module 3: Simple Filtering, Sorting & Counting',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q30 • Lowest 2 Scorers',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Display the 2 lowest-scoring students.',
+                codePrompt: null,
+                answerQuery: 'SELECT *\nFROM students\nORDER BY score ASC\nLIMIT 2;',
+                workbenchOutput: 'Returns 2 rows: Anitha (64) and Vignesh (71).',
+                explanation: [
+                    'ORDER BY score ASC (or simply `ORDER BY score`) sorts from lowest score to highest.',
+                    'LIMIT 2 displays only the bottom 2 students.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 31,
+                module: 'Module 3: Simple Filtering, Sorting & Counting',
+                moduleColor: 'blue',
+                difficulty: 'Easy',
+                tag: 'Q31 • Count Total & Filtered Rows',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Find the total number of students in the table, and in a second query count how many students scored above `80`.',
+                codePrompt: null,
+                answerQuery: '-- 1. Total students:\nSELECT COUNT(*) AS total_students FROM students;\n\n-- 2. Students scoring above 80:\nSELECT COUNT(*) AS high_scorers\nFROM students\nWHERE score > 80;',
+                workbenchOutput: 'total_students = 7 • high_scorers = 4 (Arun 92, Priya 92, Divya 88, Karthik 95).',
+                explanation: [
+                    'COUNT(*) counts the total number of rows matching the query.',
+                    'When WHERE score > 80 is added, MySQL filters the rows first and then counts them.'
+                ]
+            },
+
+            // ================= MODULE 4: MATH AGGREGATES, GROUPING, HAVING & TRAPS (Q32–Q40) =================
+            {
+                type: 'question',
+                qNum: 32,
+                module: 'Module 4: Math Aggregates, Grouping, Having & Traps',
+                moduleColor: 'violet',
+                difficulty: 'Easy',
+                tag: 'Q32 • Total Fees Collected',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Find the total `fees_paid` collected from all students combined.',
+                codePrompt: null,
+                answerQuery: 'SELECT SUM(fees_paid) AS total_fees\nFROM students;',
+                workbenchOutput: 'Returns: total_fees = 37500.',
+                explanation: [
+                    'SUM(column_name) adds up all numeric values in that column.',
+                    'AS total_fees gives the output column a clean, readable title.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 33,
+                module: 'Module 4: Math Aggregates, Grouping, Having & Traps',
+                moduleColor: 'violet',
+                difficulty: 'Easy',
+                tag: 'Q33 • Average, Highest & Lowest Score',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'In a single query, find the average `score`, highest `score`, and lowest `score` across all students.',
+                codePrompt: null,
+                answerQuery: 'SELECT AVG(score) AS average_score,\n       MAX(score) AS highest_score,\n       MIN(score) AS lowest_score\nFROM students;',
+                workbenchOutput: 'average_score = 82.8571 | highest_score = 95 | lowest_score = 64.',
+                explanation: [
+                    'AVG computes the mean, MAX finds the largest value, and MIN finds the smallest value.',
+                    'All three aggregate functions can run side-by-side in a single SELECT statement.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 34,
+                module: 'Module 4: Math Aggregates, Grouping, Having & Traps',
+                moduleColor: 'violet',
+                difficulty: 'Medium',
+                tag: 'Q34 • Student Count per Course',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Find how many students are enrolled in each `course`.',
+                codePrompt: null,
+                answerQuery: 'SELECT course,\n       COUNT(*) AS student_count\nFROM students\nGROUP BY course;',
+                workbenchOutput: 'MySQL: 3 | Python: 2 | Java: 2.',
+                explanation: [
+                    'GROUP BY course groups rows with the same course together.',
+                    'COUNT(*) then counts how many students fall into each course group.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 35,
+                module: 'Module 4: Math Aggregates, Grouping, Having & Traps',
+                moduleColor: 'violet',
+                difficulty: 'Medium',
+                tag: 'Q35 • Average Score per Course',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Find the average `score` for each `course`.',
+                codePrompt: null,
+                answerQuery: 'SELECT course,\n       AVG(score) AS avg_score\nFROM students\nGROUP BY course;',
+                workbenchOutput: 'MySQL: 78.0000 | Python: 93.5000 | Java: 79.5000.',
+                explanation: [
+                    'GROUP BY course calculates AVG(score) separately for MySQL, Python, and Java.',
+                    'Python has the highest course average at 93.50.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 36,
+                module: 'Module 4: Math Aggregates, Grouping, Having & Traps',
+                moduleColor: 'violet',
+                difficulty: 'Medium',
+                tag: 'Q36 • City-Wise Total Fees',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Show the total `fees_paid` collected from each `city`, sorted from highest total fees to lowest.',
+                codePrompt: null,
+                answerQuery: 'SELECT city,\n       SUM(fees_paid) AS total_fees\nFROM students\nGROUP BY city\nORDER BY total_fees DESC;',
+                workbenchOutput: 'Chennai: 16000 | Madurai: 10000 | Coimbatore: 6500 | Salem: 5000.',
+                explanation: [
+                    'GROUP BY city sums `fees_paid` for each city.',
+                    'ORDER BY total_fees DESC sorts the grouped totals from highest to lowest.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 37,
+                module: 'Module 4: Math Aggregates, Grouping, Having & Traps',
+                moduleColor: 'violet',
+                difficulty: 'Medium',
+                tag: 'Q37 • Filter Before Grouping',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Count how many `\'MySQL\'` students belong to each `city`.',
+                codePrompt: null,
+                answerQuery: 'SELECT city,\n       COUNT(*) AS mysql_students\nFROM students\nWHERE course = \'MySQL\'\nGROUP BY city;',
+                workbenchOutput: 'Chennai: 2 (Arun, Bala) | Madurai: 1 (Anitha).',
+                explanation: [
+                    'WHERE course = \'MySQL\' filters the rows first so only MySQL students remain.',
+                    'GROUP BY city then counts those MySQL students per city.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 38,
+                module: 'Module 4: Math Aggregates, Grouping, Having & Traps',
+                moduleColor: 'violet',
+                difficulty: 'Medium',
+                tag: 'Q38 • Filter Grouped Courses',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Display only those courses that have more than `2` students enrolled.',
+                codePrompt: null,
+                answerQuery: 'SELECT course,\n       COUNT(*) AS total_students\nFROM students\nGROUP BY course\nHAVING COUNT(*) > 2;',
+                workbenchOutput: 'Returns 1 row: MySQL (3 students). Python (2) and Java (2) are excluded.',
+                explanation: [
+                    'WHERE filters individual rows before grouping and cannot check COUNT(*).',
+                    'HAVING filters grouped summaries after GROUP BY has created the groups.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 39,
+                module: 'Module 4: Math Aggregates, Grouping, Having & Traps',
+                moduleColor: 'violet',
+                difficulty: 'Medium',
+                tag: 'Q39 • Filter High-Fee Cities',
+                stageBadge: 'Active Table: students (7 rows)',
+                question: 'Display only those cities where total `fees_paid` collected is strictly more than `10000`.',
+                codePrompt: null,
+                answerQuery: 'SELECT city,\n       SUM(fees_paid) AS total_fees\nFROM students\nGROUP BY city\nHAVING SUM(fees_paid) > 10000;',
+                workbenchOutput: 'Returns 1 row: Chennai (16000). Madurai (10000) is excluded because 10000 is not > 10000.',
+                explanation: [
+                    'Conditions on aggregate totals (`SUM(fees_paid) > 10000`) always belong inside HAVING.',
+                    'Notice that Madurai has exactly 10000, so `> 10000` excludes it while `>= 10000` would include it.'
+                ]
+            },
+            {
+                type: 'question',
+                qNum: 40,
+                module: 'Module 4: Math Aggregates, Grouping, Having & Traps',
+                moduleColor: 'violet',
+                difficulty: 'Tricky',
+                tag: 'Q40 • Spot the Bug & Execution Order',
+                stageBadge: 'Active Table: students • Final Interview Check',
+                question: '1) Why does the query below fail in MySQL, and how do we fix it to show the highest score per course?\n2) In what order does MySQL execute `SELECT`, `FROM`, `WHERE`, `GROUP BY`, `HAVING`, and `ORDER BY`?',
+                codePrompt: `SELECT course, score\nFROM students\nGROUP BY course;`,
+                answerQuery: '-- 1. Fixed Query (Wrap `score` in MAX):\nSELECT course, MAX(score) AS highest_score\nFROM students\nGROUP BY course;\n\n-- 2. Exact MySQL Execution Order:\n--    FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY',
+                workbenchOutput: 'Error 1055 (`score` not in GROUP BY) → Fixed returns: MySQL (92), Python (95), Java (88).',
+                explanation: [
+                    'Every column in SELECT must either be listed in GROUP BY or wrapped inside an aggregate function like MAX(score).',
+                    'MySQL always executes FROM and WHERE first, then GROUP BY and HAVING, and finally SELECT and ORDER BY.'
+                ]
+            },
+
+            // SLIDE 42: Finale Bonus Question & Session Recap
+            {
+                type: 'summary',
+                module: 'Finale Bonus & Session Recap',
+                title: 'Finale Bonus Question & 60-Min Lab Recap',
+                subtitle: 'From an empty Workbench screen to 40 live SQL queries on `thiranx_db.students` — awesome job!',
+                bonusPrompt: 'What is the difference between clearing all rows from `students` while keeping the empty table structure vs deleting the entire `students` table permanently from `thiranx_db`?',
+                bonusSQL: '-- 1. Clears all rows quickly, KEEPS the empty `students` table structure:\nTRUNCATE TABLE students;\n\n-- 2. Removes BOTH all rows AND the `students` table structure permanently:\nDROP TABLE students;',
+                recapCards: [
+                    {
+                        icon: 'fa-database',
+                        title: '1. Structure Commands',
+                        desc: 'CREATE & USE database, CREATE TABLE, DESCRIBE, ALTER TABLE (ADD / RENAME / MODIFY), SHOW TABLES, TRUNCATE vs DROP.'
+                    },
+                    {
+                        icon: 'fa-pen-to-square',
+                        title: '2. Data & Filtering',
+                        desc: 'INSERT (with & without columns), Primary Key rules, UPDATE, DELETE, AND/OR/IN/BETWEEN/LIKE/!=, DISTINCT, ORDER BY, LIMIT.'
+                    },
+                    {
+                        icon: 'fa-chart-simple',
+                        title: '3. Day 6 & Day 7',
+                        desc: 'COUNT(*), SUM, AVG, MAX, MIN, GROUP BY, WHERE vs HAVING, fixing grouped queries & SQL execution order.'
+                    }
+                ]
+            }
+        ];
+
+        // State
+        let currentSlide = 0;
+        let isAnswerRevealed = false;
+
+        // DOM References
+        const slideContainer = document.getElementById('slideContainer');
+        const slideCounter = document.getElementById('slideCounter');
+        const progressBar = document.getElementById('progressBar');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const roundBadge = document.getElementById('roundBadge');
+        const mobileRoundBadge = document.getElementById('mobileRoundBadge');
+
+        function formatInlineMarkdown(text) {
+            return text
+                .replace(/\n/g, '<br>')
+                .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 mx-0.5 rounded-md bg-slate-100 text-royalBlue font-mono text-[0.9em] border border-slate-200 font-semibold">$1</code>')
+                .replace(/\*\*([^*]+)\*\*/g, '<span class="text-royalBlue font-extrabold">$1</span>');
+        }
+
+        // Render Current Slide
+        function renderSlide() {
+            const slide = slides[currentSlide];
+            isAnswerRevealed = false;
+
+            // Update Progress & Counter
+            slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+            progressBar.style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+
+            // Update Module Pill
+            roundBadge.textContent = slide.module;
+            mobileRoundBadge.textContent = slide.module;
+
+            if (slide.moduleColor === 'violet') {
+                roundBadge.className = 'px-3.5 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-violet-50 text-violetAccent border border-violet-200';
+            } else {
+                roundBadge.className = 'px-3.5 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-blue-50 text-royalBlue border border-blue-200';
+            }
+
+            // Button States
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === slides.length - 1;
+
+            if (slide.type === 'title') {
+                slideContainer.innerHTML = `
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/70 p-6 sm:p-9 text-center slide-enter">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 text-royalBlue font-semibold text-xs mb-3.5 border border-blue-200">
+                            <i class="fa-solid fa-play-circle"></i>
+                            <span>60-Minute Live MySQL Workbench Session • 40 Simple Questions</span>
+                        </div>
+                        <h1 class="font-display text-2xl sm:text-4xl lg:text-[40px] font-extrabold text-navyText tracking-tight leading-tight mb-2.5">
+                            ${slide.title}
+                        </h1>
+                        <p class="text-xs sm:text-sm lg:text-base text-slate-600 max-w-3xl mx-auto leading-relaxed mb-5">
+                            ${formatInlineMarkdown(slide.subtitle)}
+                        </p>
+
+                        <!-- 4-Step Live Teaching Loop -->
+                        <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
+                            ${slide.workflow.map((step, i) => `
+                                <span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold text-xs">
+                                    ${step}
+                                </span>
+                                ${i < slide.workflow.length - 1 ? '<i class="fa-solid fa-arrow-right text-slate-400 text-xs hidden sm:inline"></i>' : ''}
+                            `).join('')}
+                        </div>
+
+                        <!-- 4 Modules Roadmap Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-4xl mx-auto mb-6 text-left">
+                            ${slide.roadmap.map(item => {
+                                const borderColor = item.accent === 'blue' ? 'border-l-royalBlue' : 'border-l-violetAccent';
+                                const pillStyle = item.accent === 'blue' ? 'bg-blue-50 text-royalBlue' : 'bg-violet-50 text-violetAccent';
+                                return `
+                                    <div class="p-4 rounded-2xl bg-softSlate border border-slate-200 border-l-4 ${borderColor}">
+                                        <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider mb-1 ${pillStyle}">
+                                            ${item.mod}
+                                        </span>
+                                        <h3 class="font-display font-bold text-navyText text-sm sm:text-base mb-1">${item.title}</h3>
+                                        <p class="text-xs text-slate-600 leading-relaxed">${formatInlineMarkdown(item.desc)}</p>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap items-center justify-center gap-3">
+                            <button onclick="nextSlide()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-royalBlue to-violetAccent hover:opacity-95 text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/25 transition-all flex items-center gap-2.5 cursor-pointer">
+                                <span>Start Lab — Q1: Create Database</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button onclick="toggleTableDrawer()" class="px-5 py-3 rounded-2xl bg-white hover:bg-slate-50 text-navyText border-2 border-violet-200 font-bold text-sm sm:text-base transition-all flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-table text-violetAccent"></i>
+                                <span>Live Table Snapshot (T)</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'question') {
+                const diffBadge = slide.difficulty === 'Easy'
+                    ? 'bg-emerald-50 text-emeraldReveal border-emerald-200'
+                    : slide.difficulty === 'Medium'
+                        ? 'bg-amber-50 text-amberCue border-amber-200'
+                        : 'bg-rose-50 text-rose-700 border-rose-200';
+
+                const topicBadge = slide.moduleColor === 'violet'
+                    ? 'bg-violet-50 text-violetAccent border-violet-200'
+                    : 'bg-blue-50 text-royalBlue border-blue-200';
+
+                slideContainer.innerHTML = `
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/70 p-5 sm:p-8 slide-enter">
+                        <!-- Top Meta Bar -->
+                        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-3 py-1 rounded-xl bg-gradient-to-r from-royalBlue to-violetAccent text-white font-mono font-bold text-xs sm:text-sm shadow-sm">
+                                    Q${slide.qNum} / 40
+                                </span>
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${diffBadge}">
+                                    ${slide.difficulty}
+                                </span>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold border ${topicBadge}">
+                                    ${slide.tag}
+                                </span>
+                            </div>
+
+                            <!-- Continuous Table State Indicator -->
+                            <div class="text-xs font-mono font-medium text-slate-700 bg-slate-100 border border-slate-200 px-3 py-1 rounded-xl flex items-center gap-1.5">
+                                <i class="fa-solid fa-database text-violetAccent"></i>
+                                <span>${slide.stageBadge}</span>
+                            </div>
+                        </div>
+
+                        <!-- Question Prompt (Zero SQL Keyword Hints) -->
+                        <h2 class="font-display text-lg sm:text-2xl font-bold text-navyText leading-snug mb-4">
+                            ${formatInlineMarkdown(slide.question)}
+                        </h2>
+
+                        <!-- Optional SQL Code Snippet (for Debug / Execution Order slides) -->
+                        ${slide.codePrompt ? `
+                            <div class="mb-4 rounded-2xl bg-slate-900 text-slate-100 p-3.5 sm:p-4 font-mono text-xs sm:text-sm overflow-x-auto border border-slate-800">
+                                <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5 pb-1.5 border-b border-slate-800">
+                                    <span>SQL Query to Analyze / Test in MySQL Workbench</span>
+                                    <button onclick="copyText(\`${slide.codePrompt.replace(/`/g, '\\`')}\`)" class="hover:text-white flex items-center gap-1 cursor-pointer">
+                                        <i class="fa-regular fa-copy"></i> Copy Snippet
+                                    </button>
+                                </div>
+                                <pre class="leading-relaxed"><code>${escapeHTML(slide.codePrompt)}</code></pre>
+                            </div>
+                        ` : ''}
+
+                        <!-- Amber Live Workbench Action Strip -->
+                        <div class="mb-5 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-2.5 flex items-center gap-3 text-amber-900 text-xs sm:text-sm font-semibold">
+                            <div class="w-7 h-7 rounded-lg bg-amberCue text-white flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-terminal text-xs"></i>
+                            </div>
+                            <span>TEST IN MYSQL WORKBENCH — Ask students → Type their query → Run → Reveal</span>
+                        </div>
+
+                        <!-- Reveal Button -->
+                        <div id="revealBtnWrapper">
+                            <button onclick="toggleAnswer()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-royalBlue to-violetAccent hover:opacity-95 text-white font-bold text-sm sm:text-base shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-eye"></i>
+                                <span>Reveal Answer & Explanation</span>
+                            </button>
+                        </div>
+
+                        <!-- Hidden Answer Section -->
+                        <div id="answerBox" class="hidden mt-5 pt-4 border-t-2 border-dashed border-slate-200">
+                            <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 sm:p-5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                    <span class="inline-flex items-center gap-1.5 text-emeraldReveal font-bold text-xs sm:text-sm uppercase tracking-wider">
+                                        <i class="fa-solid fa-circle-check text-base"></i>
+                                        Official Workbench SQL
+                                    </span>
+                                    <button onclick="copyText(\`${slide.answerQuery.replace(/`/g, '\\`')}\`)" class="px-3 py-1 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer">
+                                        <i class="fa-regular fa-copy"></i>
+                                        <span>Copy SQL</span>
+                                    </button>
+                                </div>
+
+                                <!-- Official SQL Block -->
+                                <div class="rounded-xl bg-slate-900 text-emerald-300 p-3.5 font-mono text-xs sm:text-sm overflow-x-auto mb-3 shadow-sm">
+                                    <pre class="leading-relaxed"><code>${escapeHTML(slide.answerQuery)}</code></pre>
+                                </div>
+
+                                <!-- Expected MySQL Workbench Result Strip -->
+                                <div class="rounded-xl bg-white border border-emerald-200 px-3.5 py-2 mb-3 text-xs font-mono text-slate-800 flex items-start gap-2">
+                                    <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emeraldReveal font-bold text-[10px] uppercase shrink-0 mt-0.5">Workbench Output</span>
+                                    <span class="leading-relaxed">${slide.workbenchOutput}</span>
+                                </div>
+
+                                <!-- Concise Teaching Takeaways -->
+                                <ul class="space-y-1 text-xs sm:text-sm text-slate-800">
+                                    ${slide.explanation.map(point => `
+                                        <li class="flex items-start gap-2">
+                                            <i class="fa-solid fa-angle-right text-emeraldReveal mt-1 shrink-0"></i>
+                                            <span>${point}</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'summary') {
+                slideContainer.innerHTML = `
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/70 p-6 sm:p-9 text-center slide-enter">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-royalBlue to-violetAccent text-white flex items-center justify-center text-xl mx-auto mb-3 shadow-lg shadow-blue-600/25">
+                            <i class="fa-solid fa-flag-checkered"></i>
+                        </div>
+                        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-navyText mb-1.5">
+                            ${slide.title}
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-5">
+                            ${formatInlineMarkdown(slide.subtitle)}
+                        </p>
+
+                        <!-- Finale Bonus Box (Hidden Answer Until Revealed) -->
+                        <div class="max-w-4xl mx-auto mb-5 p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-left">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-amberCue flex items-center gap-1.5">
+                                    <i class="fa-solid fa-bolt"></i> Finale Bonus Question (Ask Students First!)
+                                </span>
+                                <button id="bonusRevealBtn" onclick="toggleBonusAnswer()" class="px-3 py-1 rounded-lg bg-gradient-to-r from-royalBlue to-violetAccent text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm">
+                                    <i class="fa-solid fa-eye"></i> Reveal Bonus Answer
+                                </button>
+                            </div>
+                            <p class="text-xs sm:text-sm font-bold text-navyText mb-2">${formatInlineMarkdown(slide.bonusPrompt)}</p>
+                            <div id="bonusAnswerBox" class="hidden mt-3 pt-3 border-t border-amber-200">
+                                <div class="flex justify-end mb-1.5">
+                                    <button onclick="copyText(\`${slide.bonusSQL.replace(/`/g, '\\`')}\`)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-emeraldReveal border border-emerald-200 font-semibold text-xs flex items-center gap-1 cursor-pointer">
+                                        <i class="fa-regular fa-copy"></i> Copy Cleanup SQL
+                                    </button>
+                                </div>
+                                <pre class="rounded-xl bg-slate-900 text-emerald-300 p-3 font-mono text-xs overflow-x-auto"><code>${escapeHTML(slide.bonusSQL)}</code></pre>
+                            </div>
+                        </div>
+
+                        <!-- 3 Core Recap Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-left mb-6 max-w-4xl mx-auto">
+                            ${slide.recapCards.map(card => `
+                                <div class="p-4 rounded-2xl bg-softSlate border border-slate-200">
+                                    <div class="w-8 h-8 rounded-lg bg-blue-100 text-royalBlue flex items-center justify-center mb-2">
+                                        <i class="fa-solid ${card.icon} text-xs"></i>
+                                    </div>
+                                    <h3 class="font-display font-bold text-navyText text-sm mb-1">${card.title}</h3>
+                                    <p class="text-xs text-slate-600 leading-relaxed">${card.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-3">
+                            <button onclick="goToSlide(0)" class="px-5 py-2.5 rounded-xl bg-navyText hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition-all inline-flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>Restart From Slide 1</span>
+                            </button>
+                            <button onclick="copyFullResetSQL()" class="px-5 py-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violetAccent border border-violet-200 font-semibold text-xs sm:text-sm transition-all inline-flex items-center gap-2 cursor-pointer">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Copy Full Lab SQL Script</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Toggle Answer Reveal on Question Slides
+        function toggleAnswer() {
+            const slide = slides[currentSlide];
+            if (slide.type === 'summary') {
+                toggleBonusAnswer();
+                return;
+            }
+            if (slide.type !== 'question') return;
+
+            const answerBox = document.getElementById('answerBox');
+            const revealBtnWrapper = document.getElementById('revealBtnWrapper');
+
+            if (!isAnswerRevealed) {
+                answerBox.classList.remove('hidden');
+                answerBox.classList.add('answer-reveal');
+                revealBtnWrapper.innerHTML = `
+                    <button onclick="toggleAnswer()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition-all inline-flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-eye-slash"></i>
+                        <span>Hide Answer</span>
+                    </button>
+                `;
+                isAnswerRevealed = true;
+            } else {
+                answerBox.classList.add('hidden');
+                answerBox.classList.remove('answer-reveal');
+                revealBtnWrapper.innerHTML = `
+                    <button onclick="toggleAnswer()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-royalBlue to-violetAccent hover:opacity-95 text-white font-bold text-sm sm:text-base shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>Reveal Answer & Explanation</span>
+                    </button>
+                `;
+                isAnswerRevealed = false;
+            }
+        }
+
+        // Toggle Bonus Answer on Summary Slide
+        function toggleBonusAnswer() {
+            const bonusBox = document.getElementById('bonusAnswerBox');
+            const bonusBtn = document.getElementById('bonusRevealBtn');
+            if (!bonusBox || !bonusBtn) return;
+
+            if (!isAnswerRevealed) {
+                bonusBox.classList.remove('hidden');
+                bonusBox.classList.add('answer-reveal');
+                bonusBtn.innerHTML = '<i class="fa-solid fa-eye-slash"></i> Hide Bonus Answer';
+                isAnswerRevealed = true;
+            } else {
+                bonusBox.classList.add('hidden');
+                bonusBox.classList.remove('answer-reveal');
+                bonusBtn.innerHTML = '<i class="fa-solid fa-eye"></i> Reveal Bonus Answer';
+                isAnswerRevealed = false;
+            }
+        }
+
+        // Populate Module & Question Jump Grid
+        function populateJumpGrid() {
+            const jumpGrid = document.getElementById('jumpGrid');
+            jumpGrid.innerHTML = slides.map((s, idx) => {
+                const isActive = idx === currentSlide;
+                const titleText = s.type === 'title' ? 'Slide 1: 60-Min Lab Roadmap' :
+                                  s.type === 'summary' ? `Slide ${slides.length}: Finale Bonus & Recap` :
+                                  `Slide ${idx + 1} • ${s.tag}`;
+                return `
+                    <button onclick="goToSlide(${idx}); toggleJumpDrawer();" class="text-left p-3 rounded-xl border transition-all flex items-start justify-between gap-2 cursor-pointer ${isActive ? 'bg-blue-50 border-royalBlue text-royalBlue shadow-sm' : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'}">
+                        <div>
+                            <div class="text-xs font-bold leading-snug">${titleText}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${s.module}${s.difficulty ? ` • ${s.difficulty}` : ''}</div>
+                        </div>
+                        ${isActive ? '<i class="fa-solid fa-location-dot text-royalBlue text-xs mt-1"></i>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Drawer & Navigation Helpers
+        function toggleJumpDrawer() {
+            const drawer = document.getElementById('jumpDrawer');
+            if (drawer.classList.contains('hidden')) {
+                populateJumpGrid();
+                drawer.classList.remove('hidden');
+                drawer.classList.add('flex');
+            } else {
+                drawer.classList.add('hidden');
+                drawer.classList.remove('flex');
+            }
+        }
+
+        function toggleTableDrawer() {
+            const drawer = document.getElementById('tableDrawer');
+            if (drawer.classList.contains('hidden')) {
+                drawer.classList.remove('hidden');
+                drawer.classList.add('flex');
+            } else {
+                drawer.classList.add('hidden');
+                drawer.classList.remove('flex');
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                renderSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                renderSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            renderSlide();
+        }
+
+        // Clipboard Helper (iFrame-safe using document.execCommand)
+        function copyText(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Copied SQL to clipboard!');
+            } catch (err) {
+                showToast('Unable to copy text');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function copyFullResetSQL() {
+            copyText(fullResetSQL);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        function escapeHTML(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            const tableOpen = !document.getElementById('tableDrawer').classList.contains('hidden');
+            const jumpOpen = !document.getElementById('jumpDrawer').classList.contains('hidden');
+
+            if (e.key === 'Escape') {
+                if (tableOpen) toggleTableDrawer();
+                if (jumpOpen) toggleJumpDrawer();
+                return;
+            }
+            if (tableOpen && e.key.toLowerCase() === 't') {
+                toggleTableDrawer();
+                return;
+            }
+            if (jumpOpen && e.key.toLowerCase() === 'm') {
+                toggleJumpDrawer();
+                return;
+            }
+            if (tableOpen || jumpOpen) return;
+
+            if (e.key === 'ArrowRight') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            } else if (e.key === ' ' || e.key.toLowerCase() === 'r') {
+                if (slides[currentSlide].type === 'question' || slides[currentSlide].type === 'summary') {
+                    e.preventDefault();
+                    toggleAnswer();
+                }
+            } else if (e.key.toLowerCase() === 't') {
+                toggleTableDrawer();
+            } else if (e.key.toLowerCase() === 'm') {
+                toggleJumpDrawer();
+            }
+        });
+
+        window.onload = () => {
+            renderSlide();
+        };
+    </script>
+</body>
+</html>
