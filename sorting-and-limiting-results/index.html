@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 7 – MySQL Sorting, Limiting &amp; Unique Results | DBMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f0f6ff;
+      --bg-card: #ffffff;
+      --blue-900: #0f294a;
+      --blue-800: #1e3a8a;
+      --blue-700: #1d4ed8;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-200: #bfdbfe;
+      --blue-100: #dbeafe;
+      --blue-50: #eff6ff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+      --shadow: 0 20px 45px -15px rgba(15, 41, 74, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top right, #dbeafe 0%, #f0f6ff 45%, #ffffff 100%);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      height: 60px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--blue-100);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--blue-900);
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--blue-700), var(--blue-500));
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1px solid var(--blue-100);
+      background: #fff;
+      color: var(--blue-800);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--blue-50);
+      border-color: var(--blue-500);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--blue-600);
+      color: #fff;
+      border-color: var(--blue-600);
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-700);
+      color: #fff;
+    }
+
+    .slide-counter {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--blue-800);
+      background: var(--blue-50);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--blue-100);
+      min-width: 92px;
+      text-align: center;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--blue-100);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue-600), #0ea5e9);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 28px;
+      overflow: hidden;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1180px;
+      height: 100%;
+      max-height: 760px;
+      background: var(--bg-card);
+      border-radius: 24px;
+      border: 1px solid #dbeafe;
+      box-shadow: var(--shadow);
+      padding: 36px 46px;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      animation: fadeIn 0.28s ease;
+      position: relative;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Title Slide */
+    .slide-title-hero {
+      background: linear-gradient(135deg, #0f294a 0%, #1d4ed8 60%, #2563eb 100%);
+      color: #fff;
+      justify-content: center;
+      align-items: flex-start;
+      text-align: left;
+      padding: 56px 64px;
+    }
+
+    .hero-tag {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .slide-title-hero h1 {
+      font-size: 3.1rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .slide-title-hero p {
+      font-size: 1.2rem;
+      color: #dbeafe;
+      max-width: 740px;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-pill {
+      font-family: 'JetBrains Mono', monospace;
+      background: #ffffff;
+      color: var(--blue-900);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 10px 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Slide Header */
+    .slide-header {
+      border-bottom: 2px solid var(--blue-50);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .slide-header h2 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--blue-900);
+      letter-spacing: -0.01em;
+    }
+
+    .tag-chip {
+      background: var(--blue-50);
+      color: var(--blue-700);
+      border: 1px solid var(--blue-100);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tag-mistake {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-color: #fecaca;
+    }
+
+    .tag-practice {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: #bbf7d0;
+    }
+
+    /* Slide Body */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .lead-text {
+      font-size: 1.12rem;
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card-box {
+      background: var(--blue-50);
+      border: 1px solid var(--blue-100);
+      border-radius: 16px;
+      padding: 20px 22px;
+    }
+
+    .card-box h3 {
+      font-size: 1.08rem;
+      color: var(--blue-800);
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+
+    ul.clean-list, ol.clean-list {
+      padding-left: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 1.03rem;
+      line-height: 1.5;
+    }
+
+    ul.clean-list li::marker {
+      color: var(--blue-600);
+      font-weight: bold;
+    }
+
+    /* Code Blocks */
+    .code-wrap {
+      background: var(--code-bg);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    .code-top {
+      background: #1e293b;
+      color: #93c5fd;
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .copy-btn:hover {
+      background: var(--blue-600);
+      color: #fff;
+    }
+
+    pre {
+      padding: 14px 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: var(--code-text);
+      overflow-x: auto;
+    }
+
+    .kw { color: #60a5fa; font-weight: 700; }
+    .fn { color: #f472b6; font-weight: 700; }
+    .str { color: #34d399; }
+    .num { color: #fbbf24; }
+    .cmt { color: #94a3b8; font-style: italic; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.96rem;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--blue-100);
+    }
+
+    th {
+      background: var(--blue-700);
+      color: #fff;
+      text-align: left;
+      padding: 11px 15px;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 9px 15px;
+      border-bottom: 1px solid #e2e8f0;
+      color: var(--text-main);
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .compact-table th, .compact-table td {
+      padding: 5.5px 12px;
+      font-size: 0.86rem;
+    }
+
+    /* Output Badges & Callouts */
+    .output-pill {
+      display: inline-block;
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid #86efac;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 8px 18px;
+      border-radius: 10px;
+    }
+
+    .key-point {
+      background: #eff6ff;
+      border-left: 4px solid var(--blue-600);
+      padding: 12px 16px;
+      border-radius: 0 12px 12px 0;
+      font-size: 0.98rem;
+      color: var(--blue-900);
+    }
+
+    .error-box {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+      padding: 11px 16px;
+      border-radius: 0 12px 12px 0;
+      color: #7f1d1d;
+      font-size: 0.96rem;
+    }
+
+    /* Pipeline Visual */
+    .pipeline-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px dashed var(--blue-500);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .pipe-step {
+      background: #fff;
+      border: 2px solid var(--blue-600);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      min-width: 115px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+    }
+
+    .pipe-step strong {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--blue-800);
+      font-size: 0.95rem;
+    }
+
+    .pipe-step span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .pipe-arrow {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--blue-500);
+    }
+
+    /* Quiz Styling */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .quiz-card {
+      background: #f8fafc;
+      border: 1px solid #dbeafe;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .quiz-q {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--blue-900);
+      margin-bottom: 8px;
+    }
+
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--blue-500);
+      background: var(--blue-50);
+    }
+
+    .quiz-opt.correct {
+      background: var(--green-bg);
+      border-color: #22c55e;
+      color: var(--green-text);
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      background: var(--red-bg);
+      border-color: #ef4444;
+      color: var(--red-text);
+    }
+
+    .ans-reveal {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--blue-700);
+      display: none;
+    }
+
+    /* Footer */
+    .slide-footer {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Slide Index Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 860px;
+      width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .index-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .index-item {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--blue-100);
+      background: var(--blue-50);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--blue-900);
+      cursor: pointer;
+    }
+
+    .index-item:hover {
+      background: var(--blue-600);
+      color: #fff;
+    }
+
+    code.inline {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--blue-50);
+      color: var(--blue-800);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.92em;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .two-col, .quiz-grid { grid-template-columns: 1fr; }
+      .slide { padding: 24px; }
+      .slide-title-hero h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">DBMS · DAY 7</span>
+      <span>MySQL Sorting, Limiting &amp; Unique Results</span>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="toggleIndex()">☰ All Slides</button>
+      <button class="btn" onclick="prevSlide()">← Prev</button>
+      <span class="slide-counter" id="counter">1 / 22</span>
+      <button class="btn btn-primary" onclick="nextSlide()">Next →</button>
+      <button class="btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+    </div>
+  </header>
+  <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+
+  <!-- Presentation Stage -->
+  <main class="stage">
+
+    <!-- SLIDE 1: Title Slide -->
+    <section class="slide slide-title-hero active">
+      <div class="hero-tag">DBMS &amp; MySQL Practical Training · Day 7</div>
+      <h1>MYSQL – SORTING, LIMITING &amp; UNIQUE RESULTS</h1>
+      <p>Organizing query outputs, ranking top performers, paginating records, and eliminating duplicate values.</p>
+      <div class="pill-grid">
+        <span class="hero-pill">ORDER BY</span>
+        <span class="hero-pill">ASC</span>
+        <span class="hero-pill">DESC</span>
+        <span class="hero-pill">LIMIT</span>
+        <span class="hero-pill">OFFSET</span>
+        <span class="hero-pill">DISTINCT</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: Learning Objectives -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 2 – Learning Objectives</h2>
+        <span class="tag-chip">Session Goals</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">By the end of this session, students will be able to:</p>
+        <div class="card-box">
+          <ul class="clean-list">
+            <li>Sort database query results using the <code class="inline">ORDER BY</code> clause.</li>
+            <li>Control sort direction using <code class="inline">ASC</code> (ascending) and <code class="inline">DESC</code> (descending).</li>
+            <li>Sort records across <strong>multiple columns</strong> for tie-breaking.</li>
+            <li>Understand why MySQL uses <code class="inline">ORDER BY</code> instead of <code class="inline">SORT BY</code>.</li>
+            <li>Restrict output rows and build pagination using <code class="inline">LIMIT</code> and <code class="inline">OFFSET</code>.</li>
+            <li>Remove duplicate values from query results using <code class="inline">DISTINCT</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Sorting, Limiting &amp; Unique Results</span><span>Slide 2</span></div>
+    </section>
+
+    <!-- SLIDE 3: Reference Student Table -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 3 – Reference Table: students</h2>
+        <span class="tag-chip">Same Database Setup</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">We will continue using our <code class="inline">student_management.students</code> table (10 records) from Day 6:</p>
+        <table class="compact-table">
+          <thead>
+            <tr><th>student_id</th><th>student_name</th><th>department</th><th>age</th><th>fees</th><th>marks</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Arun</td><td>CSE</td><td>21</td><td>50000.00</td><td>85</td></tr>
+            <tr><td>2</td><td>Bala</td><td>CSE</td><td>22</td><td>45000.00</td><td>90</td></tr>
+            <tr><td>3</td><td>Divya</td><td>ECE</td><td>20</td><td>40000.00</td><td>78</td></tr>
+            <tr><td>4</td><td>Kavya</td><td>ECE</td><td>21</td><td>42000.00</td><td>92</td></tr>
+            <tr><td>5</td><td>Rahul</td><td>IT</td><td>22</td><td>48000.00</td><td>75</td></tr>
+            <tr><td>6</td><td>Priya</td><td>IT</td><td>20</td><td>50000.00</td><td>88</td></tr>
+            <tr><td>7</td><td>Sanjay</td><td>CSE</td><td>21</td><td>46000.00</td><td>65</td></tr>
+            <tr><td>8</td><td>Meena</td><td>ECE</td><td>22</td><td>43000.00</td><td>80</td></tr>
+            <tr><td>9</td><td>Vijay</td><td>IT</td><td>21</td><td>47000.00</td><td>95</td></tr>
+            <tr><td>10</td><td>Nisha</td><td>CSE</td><td>20</td><td>49000.00</td><td>72</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Sorting, Limiting &amp; Unique Results</span><span>Slide 3</span></div>
+    </section>
+
+    <!-- SLIDE 4: ORDER BY Clause -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 4 – ORDER BY Clause</h2>
+        <span class="tag-chip">Sorting Records</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text"><code class="inline">ORDER BY</code> is used to sort records in a query result based on one or more columns. By default, <code class="inline">ORDER BY</code> sorts records in <strong>ascending order</strong>.</p>
+        <div class="two-col">
+          <div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>SYNTAX</span></div>
+<pre><span class="kw">SELECT</span> column_name(s)
+<span class="kw">FROM</span> table_name
+<span class="kw">ORDER BY</span> column_name;</pre>
+            </div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>EXAMPLE · SORT STUDENTS BY MARKS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> student_id, student_name, department, marks
+<span class="kw">FROM</span> students
+<span class="kw">ORDER BY</span> marks;</pre>
+            </div>
+            <div class="key-point"><strong>Key Point:</strong> <code class="inline">ORDER BY</code> arranges the displayed result without modifying the stored table data.</div>
+          </div>
+          <div>
+            <table class="compact-table">
+              <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Marks</th></tr></thead>
+              <tbody>
+                <tr><td>7</td><td>Sanjay</td><td>CSE</td><td>65</td></tr>
+                <tr><td>10</td><td>Nisha</td><td>CSE</td><td>72</td></tr>
+                <tr><td>5</td><td>Rahul</td><td>IT</td><td>75</td></tr>
+                <tr><td>3</td><td>Divya</td><td>ECE</td><td>78</td></tr>
+                <tr><td>8</td><td>Meena</td><td>ECE</td><td>80</td></tr>
+                <tr><td>1</td><td>Arun</td><td>CSE</td><td>85</td></tr>
+                <tr><td>6</td><td>Priya</td><td>IT</td><td>88</td></tr>
+                <tr><td>2</td><td>Bala</td><td>CSE</td><td>90</td></tr>
+                <tr><td>4</td><td>Kavya</td><td>ECE</td><td>92</td></tr>
+                <tr><td>9</td><td>Vijay</td><td>IT</td><td>95</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Sorting, Limiting &amp; Unique Results</span><span>Slide 4</span></div>
+    </section>
+
+    <!-- SLIDE 5: SORT BY vs ORDER BY -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 5 – SORT BY vs ORDER BY</h2>
+        <span class="tag-chip">MySQL Rule</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="error-box">
+              <strong>Important Note:</strong> MySQL does <strong>not</strong> have a <code class="inline">SORT BY</code> clause. Writing <code class="inline">SORT BY</code> in MySQL throws a syntax error!
+            </div>
+            <p class="lead-text">In MySQL, we always use <code class="inline">ORDER BY</code> to sort records. Some distributed query engines (such as Apache Hive) support <code class="inline">SORT BY</code> for local partition sorting, which is different from standard MySQL.</p>
+            <div class="code-wrap">
+              <div class="code-top"><span>VALID MYSQL EXAMPLE · SORT BY NAME</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> student_name
+<span class="kw">FROM</span> students
+<span class="kw">ORDER BY</span> student_name;</pre>
+            </div>
+            <div class="key-point"><strong>Key Point:</strong> In MySQL, always use <code class="inline">ORDER BY</code> instead of <code class="inline">SORT BY</code>.</div>
+          </div>
+          <div>
+            <p style="font-weight:700; margin-bottom:8px; color:var(--blue-900);">Expected Output (Alphabetical A → Z):</p>
+            <table class="compact-table">
+              <thead><tr><th>student_name</th></tr></thead>
+              <tbody>
+                <tr><td>Arun</td></tr>
+                <tr><td>Bala</td></tr>
+                <tr><td>Divya</td></tr>
+                <tr><td>Kavya</td></tr>
+                <tr><td>Meena</td></tr>
+                <tr><td>Nisha</td></tr>
+                <tr><td>Priya</td></tr>
+                <tr><td>Rahul</td></tr>
+                <tr><td>Sanjay</td></tr>
+                <tr><td>Vijay</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Sorting, Limiting &amp; Unique Results</span><span>Slide 5</span></div>
+    </section>
+
+    <!-- SLIDE 6: ASC (Ascending Order) -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 6 – ASC (Ascending Order)</h2>
+        <span class="tag-chip">Sort Direction 1</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <p class="lead-text"><code class="inline">ASC</code> stands for <strong>Ascending Order</strong>. It arranges records from:</p>
+            <ul class="clean-list">
+              <li><strong>Lowest to highest</strong> (numbers: <code class="inline">65 → 95</code>).</li>
+              <li><strong>A to Z</strong> (text: <code class="inline">Arun → Vijay</code>).</li>
+              <li><strong>Earliest to latest</strong> (dates).</li>
+            </ul>
+            <div class="code-wrap">
+              <div class="code-top"><span>SYNTAX</span></div>
+<pre><span class="kw">SELECT</span> column_name(s)
+<span class="kw">FROM</span> table_name
+<span class="kw">ORDER BY</span> column_name <span class="kw">ASC</span>;</pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-top"><span>EXAMPLE · LOWEST TO HIGHEST MARKS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> student_name, marks
+<span class="kw">FROM</span> students
+<span class="kw">ORDER BY</span> marks <span class="kw">ASC</span>;</pre>
+            </div>
+            <div class="key-point"><strong>Key Point:</strong> <code class="inline">ASC</code> is the default sorting order in MySQL, so writing <code class="inline">ASC</code> explicitly is optional.</div>
+          </div>
+          <div>
+            <table class="compact-table">
+              <thead><tr><th>Student Name</th><th>Marks</th></tr></thead>
+              <tbody>
+                <tr><td>Sanjay</td><td>65</td></tr>
+                <tr><td>Nisha</td><td>72</td></tr>
+                <tr><td>Rahul</td><td>75</td></tr>
+                <tr><td>Divya</td><td>78</td></tr>
+                <tr><td>Meena</td><td>80</td></tr>
+                <tr><td>Arun</td><td>85</td></tr>
+                <tr><td>Priya</td><td>88</td></tr>
+                <tr><td>Bala</td><td>90</td></tr>
+                <tr><td>Kavya</td><td>92</td></tr>
+                <tr><td>Vijay</td><td>95</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Sorting, Limiting &amp; Unique Results</span><span>Slide 6</span></div>
+    </section>
+
+    <!-- SLIDE 7: DESC (Descending Order) -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 7 – DESC (Descending Order)</h2>
+        <span class="tag-chip">Sort Direction 2</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <p class="lead-text"><code class="inline">DESC</code> stands for <strong>Descending Order</strong>. It arranges records from:</p>
+            <ul class="clean-list">
+              <li><strong>Highest to lowest</strong> (numbers: <code class="inline">95 → 65</code>).</li>
+              <li><strong>Z to A</strong> (text: <code class="inline">Vijay → Arun</code>).</li>
+              <li><strong>Latest to earliest</strong> (dates).</li>
+            </ul>
+            <div class="code-wrap">
+              <div class="code-top"><span>SYNTAX</span></div>
+<pre><span class="kw">SELECT</span> column_name(s)
+<span class="kw">FROM</span> table_name
+<span class="kw">ORDER BY</span> column_name <span class="kw">DESC</span>;</pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-top"><span>EXAMPLE · HIGHEST TO LOWEST MARKS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> student_name, marks
+<span class="kw">FROM</span> students
+<span class="kw">ORDER BY</span> marks <span class="kw">DESC</span>;</pre>
+            </div>
+            <div class="key-point"><strong>Key Point:</strong> <code class="inline">DESC</code> is ideal for leaderboards, top-performing students, highest salaries, and newest posts.</div>
+          </div>
+          <div>
+            <table class="compact-table">
+              <thead><tr><th>Student Name</th><th>Marks</th></tr></thead>
+              <tbody>
+                <tr><td>Vijay</td><td>95</td></tr>
+                <tr><td>Kavya</td><td>92</td></tr>
+                <tr><td>Bala</td><td>90</td></tr>
+                <tr><td>Priya</td><td>88</td></tr>
+                <tr><td>Arun</td><td>85</td></tr>
+                <tr><td>Meena</td><td>80</td></tr>
+                <tr><td>Divya</td><td>78</td></tr>
+                <tr><td>Rahul</td><td>75</td></tr>
+                <tr><td>Nisha</td><td>72</td></tr>
+                <tr><td>Sanjay</td><td>65</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Sorting, Limiting &amp; Unique Results</span><span>Slide 7</span></div>
+    </section>
+
+    <!-- SLIDE 8: Multi-Column Sorting -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 8 – Sorting by Multiple Columns</h2>
+        <span class="tag-chip">Tie-Breaker Sorting</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">We can sort by a primary column first, and use a secondary column to break ties when values match.</p>
+        <div class="two-col">
+          <div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>SYNTAX</span></div>
+<pre><span class="kw">SELECT</span> column1, column2
+<span class="kw">FROM</span> table_name
+<span class="kw">ORDER BY</span> column1 <span class="kw">ASC</span>, column2 <span class="kw">DESC</span>;</pre>
+            </div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>EXAMPLE · DEPT (A→Z), THEN MARKS (HIGH→LOW)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> department, student_name, marks
+<span class="kw">FROM</span> students
+<span class="kw">ORDER BY</span> department <span class="kw">ASC</span>, marks <span class="kw">DESC</span>;</pre>
+            </div>
+            <div class="key-point"><strong>How it works:</strong> Groups rows alphabetically by <code class="inline">department</code> first, then ranks students from highest to lowest marks inside each department.</div>
+          </div>
+          <div>
+            <table class="compact-table">
+              <thead><tr><th>Department</th><th>Student Name</th><th>Marks</th></tr></thead>
+              <tbody>
+                <tr><td>CSE</td><td>Bala</td><td>90</td></tr>
+                <tr><td>CSE</td><td>Arun</td><td>85</td></tr>
+                <tr><td>CSE</td><td>Nisha</td><td>72</td></tr>
+                <tr><td>CSE</td><td>Sanjay</td><td>65</td></tr>
+                <tr><td>ECE</td><td>Kavya</td><td>92</td></tr>
+                <tr><td>ECE</td><td>Meena</td><td>80</td></tr>
+                <tr><td>ECE</td><td>Divya</td><td>78</td></tr>
+                <tr><td>IT</td><td>Vijay</td><td>95</td></tr>
+                <tr><td>IT</td><td>Priya</td><td>88</td></tr>
+                <tr><td>IT</td><td>Rahul</td><td>75</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Sorting, Limiting &amp; Unique Results</span><span>Slide 8</span></div>
+    </section>
+
+    <!-- SLIDE 9: LIMIT Clause -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 9 – LIMIT Clause</h2>
+        <span class="tag-chip">Restricting Rows</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text"><code class="inline">LIMIT</code> restricts the maximum number of rows returned by a <code class="inline">SELECT</code> query. It is frequently combined with <code class="inline">ORDER BY</code> to fetch Top-N records.</p>
+        <div class="two-col">
+          <div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>SYNTAX</span></div>
+<pre><span class="kw">SELECT</span> column_name(s)
+<span class="kw">FROM</span> table_name
+<span class="kw">LIMIT</span> number_of_rows;</pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-top"><span>EXAMPLE · TOP 3 HIGHEST-SCORING STUDENTS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> student_name, department, marks
+<span class="kw">FROM</span> students
+<span class="kw">ORDER BY</span> marks <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">3</span>;</pre>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <table>
+              <thead><tr><th>Student Name</th><th>Department</th><th>Marks</th></tr></thead>
+              <tbody>
+                <tr><td>Vijay</td><td>IT</td><td>95</td></tr>
+                <tr><td>Kavya</td><td>ECE</td><td>92</td></tr>
+                <tr><td>Bala</td><td>CSE</td><td>90</td></tr>
+              </tbody>
+            </table>
+            <div class="key-point"><strong>Key Point:</strong> <code class="inline">LIMIT</code> is always placed at the very end of a SQL query.</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Sorting, Limiting &amp; Unique Results</span><span>Slide 9</span></div>
+    </section>
+
+    <!-- SLIDE 10: LIMIT with OFFSET (Pagination) -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 10 – LIMIT with OFFSET (Pagination)</h2>
+        <span class="tag-chip">Real-World Pagination</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text"><code class="inline">OFFSET</code> skips a specified number of rows before returning the <code class="inline">LIMIT</code> count—useful for finding the <strong>2nd highest mark</strong> or building website pages.</p>
+        <div class="two-col">
+          <div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>SYNTAX</span></div>
+<pre><span class="kw">SELECT</span> column_name(s)
+<span class="kw">FROM</span> table_name
+<span class="kw">ORDER BY</span> column_name <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> count <span class="kw">OFFSET</span> skip_rows;</pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-top"><span>EXAMPLE · FIND 2ND HIGHEST SCORING STUDENT</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> student_name, marks
+<span class="kw">FROM</span> students
+<span class="kw">ORDER BY</span> marks <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">1</span> <span class="kw">OFFSET</span> <span class="num">1</span>;</pre>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <table>
+              <thead><tr><th>Student Name</th><th>Marks</th></tr></thead>
+              <tbody>
+                <tr><td>Kavya</td><td>92</td></tr>
+              </tbody>
+            </table>
+            <div class="card-box">
+              <h3>How It Works</h3>
+              <ul class="clean-list">
+                <li><code class="inline">ORDER BY marks DESC</code> puts Vijay (95) 1st and Kavya (92) 2nd.</li>
+                <li><code class="inline">OFFSET 1</code> skips Vijay (1st row).</li>
+                <li><code class="inline">LIMIT 1</code> returns Kavya (2nd row).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Sorting, Limiting &amp; Unique Results</span><span>Slide 10</span></div>
+    </section>
+
+    <!-- SLIDE 11: DISTINCT Keyword -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 11 – DISTINCT Keyword</h2>
+        <span class="tag-chip">Removing Duplicates</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text"><code class="inline">DISTINCT</code> is used immediately after <code class="inline">SELECT</code> to eliminate duplicate values and return only unique entries from a column.</p>
+        <div class="two-col">
+          <div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>SYNTAX</span></div>
+<pre><span class="kw">SELECT DISTINCT</span> column_name
+<span class="kw">FROM</span> table_name;</pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-top"><span>EXAMPLE · FIND ALL UNIQUE DEPARTMENTS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT DISTINCT</span> department
+<span class="kw">FROM</span> students;</pre>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <table>
+              <thead><tr><th>department</th></tr></thead>
+              <tbody>
+                <tr><td>CSE</td></tr>
+                <tr><td>ECE</td></tr>
+                <tr><td>IT</td></tr>
+              </tbody>
+            </table>
+            <div class="key-point">
+              <strong>Pro Tip:</strong> Combine <code class="inline">DISTINCT</code> with <code class="inline">COUNT()</code>:<br/>
+              <code class="inline">SELECT COUNT(DISTINCT department) FROM students;</code> → returns <strong>3</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Sorting, Limiting &amp; Unique Results</span><span>Slide 11</span></div>
+    </section>
+
+    <!-- SLIDE 12: Complete SQL Execution Pipeline -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 12 – Complete SQL Clause Order (Day 6 + Day 7)</h2>
+        <span class="tag-chip">Master Architecture</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">When combining all clauses learned across Day 6 and Day 7, always write them in this exact sequence:</p>
+        <div class="pipeline-row">
+          <div class="pipe-step"><strong>SELECT</strong><span>Columns / DISTINCT</span></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><strong>FROM</strong><span>Table Name</span></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><strong>WHERE</strong><span>Row Filter</span></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><strong>GROUP BY</strong><span>Categories</span></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><strong>HAVING</strong><span>Group Filter</span></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><strong>ORDER BY</strong><span>ASC / DESC</span></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><strong>LIMIT</strong><span>Top-N Rows</span></div>
+        </div>
+        <div class="code-wrap">
+          <div class="code-top"><span>EXAMPLE · TOP 2 DEPARTMENTS BY AVERAGE MARKS (FOR STUDENTS SCORING &gt; 70)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> department, <span class="fn">AVG</span>(marks) <span class="kw">AS</span> avg_marks
+<span class="kw">FROM</span> students
+<span class="kw">WHERE</span> marks &gt; <span class="num">70</span>
+<span class="kw">GROUP BY</span> department
+<span class="kw">HAVING</span> <span class="fn">AVG</span>(marks) &gt; <span class="num">75</span>
+<span class="kw">ORDER BY</span> avg_marks <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">2</span>;</pre>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Sorting, Limiting &amp; Unique Results</span><span>Slide 12</span></div>
+    </section>
+
+    <!-- SLIDE 13: Mistake 1 (Confusing GROUP BY with ORDER BY) -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 13 – Confusing GROUP BY with ORDER BY</h2>
+        <span class="tag-chip tag-mistake">Common Mistake 1</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div>
+            <div class="error-box" style="margin-bottom:12px;">
+              <strong>Incorrect Understanding:</strong> Students assume <code class="inline">GROUP BY</code> automatically sorts grouped results in ascending or descending order.
+            </div>
+            <div class="code-wrap">
+              <div class="code-top"><span>UNSORTED GROUPED QUERY</span></div>
+<pre><span class="kw">SELECT</span> department, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_students
+<span class="kw">FROM</span> students
+<span class="kw">GROUP BY</span> department;</pre>
+            </div>
+          </div>
+          <div>
+            <div class="code-wrap" style="margin-bottom:12px;">
+              <div class="code-top"><span>CORRECT QUERY · EXPLICITLY SORT RESULTS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> department, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_students
+<span class="kw">FROM</span> students
+<span class="kw">GROUP BY</span> department
+<span class="kw">ORDER BY</span> total_students <span class="kw">DESC</span>;</pre>
+            </div>
+            <div class="key-point">
+              <strong>Explanation:</strong><br/>
+              • <code class="inline">GROUP BY</code> combines rows into groups.<br/>
+              • <code class="inline">ORDER BY</code> sorts the resulting rows. Never rely on <code class="inline">GROUP BY</code> for ordering!
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Common Mistakes</span><span>Slide 13</span></div>
+    </section>
+
+    <!-- SLIDE 14: Mistake 2 (Using DISTINCT Incorrectly with COUNT) -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 14 – Using DISTINCT Incorrectly with COUNT()</h2>
+        <span class="tag-chip tag-mistake">Common Mistake 2</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div>
+            <p style="font-weight:700; margin-bottom:8px;">Counts all non-NULL values (including duplicates):</p>
+            <div class="code-wrap" style="margin-bottom:10px;">
+              <div class="code-top"><span>RETURNS 10 (INCLUDES DUPLICATES)</span></div>
+<pre><span class="kw">SELECT</span> <span class="fn">COUNT</span>(department)
+<span class="kw">FROM</span> students;</pre>
+            </div>
+            <div class="error-box">This counts every student's department entry (<code class="inline">10</code>), not the unique departments.</div>
+          </div>
+          <div>
+            <p style="font-weight:700; margin-bottom:8px;">Counts only unique departments:</p>
+            <div class="code-wrap" style="margin-bottom:10px;">
+              <div class="code-top"><span>CORRECT QUERY · RETURNS 3</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> department)
+<span class="kw">FROM</span> students;</pre>
+            </div>
+            <div><strong>Expected Output:</strong> <span class="output-pill">3 (CSE, ECE, IT)</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Common Mistakes</span><span>Slide 14</span></div>
+    </section>
+
+    <!-- SLIDE 15: Mistake 3 & 4 -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 15 – LIMIT Without ORDER BY &amp; Clause Order</h2>
+        <span class="tag-chip tag-mistake">Common Mistakes 3 &amp; 4</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div>
+            <h3 style="color:var(--red-text); margin-bottom:8px;">Mistake 3: Using LIMIT Without ORDER BY</h3>
+            <div class="code-wrap" style="margin-bottom:8px;">
+              <div class="code-top"><span>UNPREDICTABLE TOP 3</span></div>
+<pre><span class="cmt">-- Wrong (returns first 3 arbitrary rows):</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> students <span class="kw">LIMIT</span> <span class="num">3</span>;
+
+<span class="cmt">-- Right (sorts first, then takes top 3):</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> students
+<span class="kw">ORDER BY</span> marks <span class="kw">DESC LIMIT</span> <span class="num">3</span>;</pre>
+            </div>
+            <div class="key-point">Always sort with <code class="inline">ORDER BY</code> before applying <code class="inline">LIMIT</code> when looking for Top/Bottom records.</div>
+          </div>
+          <div>
+            <h3 style="color:var(--red-text); margin-bottom:8px;">Mistake 4: Placing ORDER BY After LIMIT</h3>
+            <div class="code-wrap" style="margin-bottom:8px;">
+              <div class="code-top"><span>SYNTAX ERROR IN MYSQL</span></div>
+<pre><span class="cmt">-- Invalid SQL order:</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> students
+<span class="kw">LIMIT</span> <span class="num">3</span> <span class="kw">ORDER BY</span> marks <span class="kw">DESC</span>;</pre>
+            </div>
+            <div class="key-point"><code class="inline">LIMIT</code> must always be the <strong>final clause</strong> in a MySQL query, after <code class="inline">ORDER BY</code>.</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Common Mistakes</span><span>Slide 15</span></div>
+    </section>
+
+    <!-- SLIDE 16: Quick Revision Table -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 16 – Quick Revision: Day 7 Concepts</h2>
+        <span class="tag-chip">Cheat Sheet</span>
+      </div>
+      <div class="slide-body">
+        <table>
+          <thead>
+            <tr><th>Keyword / Clause</th><th>Purpose</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code class="inline">ORDER BY</code></td><td>Sorts query results by column(s)</td><td><code class="inline">ORDER BY marks</code></td></tr>
+            <tr><td><code class="inline">ASC</code></td><td>Sorts ascending (A→Z, lowest→highest; default)</td><td><code class="inline">ORDER BY marks ASC</code></td></tr>
+            <tr><td><code class="inline">DESC</code></td><td>Sorts descending (Z→A, highest→lowest)</td><td><code class="inline">ORDER BY marks DESC</code></td></tr>
+            <tr><td><code class="inline">SORT BY</code></td><td>Not supported in MySQL (use <code class="inline">ORDER BY</code>)</td><td>Invalid in MySQL</td></tr>
+            <tr><td><code class="inline">LIMIT n</code></td><td>Restricts output to <code class="inline">n</code> rows</td><td><code class="inline">LIMIT 3</code></td></tr>
+            <tr><td><code class="inline">OFFSET k</code></td><td>Skips <code class="inline">k</code> rows before returning <code class="inline">LIMIT</code> rows</td><td><code class="inline">LIMIT 1 OFFSET 1</code></td></tr>
+            <tr><td><code class="inline">DISTINCT</code></td><td>Eliminates duplicate column values</td><td><code class="inline">SELECT DISTINCT department</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Quick Revision</span><span>Slide 16</span></div>
+    </section>
+
+    <!-- SLIDE 17: Practical Assignment -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 17 – Practical Assignment</h2>
+        <span class="tag-chip tag-practice">Hands-on Lab (10 Tasks)</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text" style="font-size:1rem;">Write SQL queries on the <code class="inline">students</code> table for the following tasks:</p>
+        <div class="two-col">
+          <div class="card-box">
+            <ol class="clean-list" style="font-size:0.96rem; gap:8px;">
+              <li>Display all students sorted alphabetically by <code class="inline">student_name</code>.</li>
+              <li>Display all students sorted by <code class="inline">marks</code> from lowest to highest.</li>
+              <li>Display all students sorted by <code class="inline">marks</code> from highest to lowest.</li>
+              <li>Display students sorted by <code class="inline">department</code> (A–Z) and then <code class="inline">fees</code> (highest to lowest).</li>
+              <li>Display the <strong>top 3</strong> highest-scoring students.</li>
+            </ol>
+          </div>
+          <div class="card-box">
+            <ol class="clean-list" start="6" style="font-size:0.96rem; gap:8px;">
+              <li>Display the <strong>2 lowest-scoring</strong> students.</li>
+              <li>Find the student with the <strong>2nd highest marks</strong> using <code class="inline">LIMIT</code> and <code class="inline">OFFSET</code>.</li>
+              <li>List all unique departments using <code class="inline">DISTINCT</code>.</li>
+              <li>Count how many unique fee amounts exist in the table.</li>
+              <li>Display the top 2 departments with the highest average marks.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Practical Assignment</span><span>Slide 17</span></div>
+    </section>
+
+    <!-- SLIDE 18: Session Recap -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 18 – Session Recap</h2>
+        <span class="tag-chip">Day 7 Takeaways</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div class="card-box">
+            <h3>Sorting Results (<code class="inline">ORDER BY</code>)</h3>
+            <ul class="clean-list">
+              <li>MySQL uses <code class="inline">ORDER BY</code> (never <code class="inline">SORT BY</code>).</li>
+              <li><code class="inline">ASC</code> sorts lowest-to-highest / A–Z by default.</li>
+              <li><code class="inline">DESC</code> sorts highest-to-lowest / Z–A.</li>
+              <li>Supports multi-column sorting for tie-breaking.</li>
+            </ul>
+          </div>
+          <div class="card-box">
+            <h3>Shaping &amp; Deduplicating</h3>
+            <ul class="clean-list">
+              <li><code class="inline">LIMIT</code> caps the number of rows returned.</li>
+              <li><code class="inline">OFFSET</code> skips initial rows for pagination and Nth-rank queries.</li>
+              <li><code class="inline">DISTINCT</code> removes duplicate values in <code class="inline">SELECT</code> or <code class="inline">COUNT(DISTINCT col)</code>.</li>
+              <li>Always place <code class="inline">ORDER BY</code> before <code class="inline">LIMIT</code>.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="key-point" style="text-align:center;">
+          <strong>Complete Query Order:</strong> <code class="inline">SELECT DISTINCT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT</code>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Session Recap</span><span>Slide 18</span></div>
+    </section>
+
+    <!-- SLIDE 19: Q&A Quiz (Q1-Q4) -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 19 – Knowledge Check (Q1 – Q4)</h2>
+        <span class="tag-chip">Interactive Quiz</span>
+      </div>
+      <div class="slide-body">
+        <div class="quiz-grid">
+          <div class="quiz-card">
+            <div class="quiz-q">1. Which clause is valid in MySQL for sorting query results, and what is its default order?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) SORT BY (Descending)</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) ORDER BY (Ascending)</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) GROUP BY (Ascending)</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) ORDER BY (Descending)</button>
+            </div>
+            <div class="ans-reveal">Answer: B) ORDER BY (Ascending by default)</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">2. Which query sorts students from highest marks to lowest marks?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) SELECT * FROM students SORT BY marks DESC;</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">B) SELECT * FROM students ORDER BY marks ASC;</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">C) SELECT * FROM students ORDER BY marks DESC;</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) SELECT * FROM students GROUP BY marks DESC;</button>
+            </div>
+            <div class="ans-reveal">Answer: C) SELECT * FROM students ORDER BY marks DESC;</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">3. How do you display only the top 3 highest-scoring students?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) SELECT * FROM students LIMIT 3 ORDER BY marks DESC;</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) SELECT * FROM students ORDER BY marks DESC LIMIT 3;</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) SELECT TOP 3 * FROM students ORDER BY marks;</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) SELECT * FROM students ORDER BY marks ASC LIMIT 3;</button>
+            </div>
+            <div class="ans-reveal">Answer: B) SELECT * FROM students ORDER BY marks DESC LIMIT 3;</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">4. What does LIMIT 1 OFFSET 1 return when ordered by marks DESC?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) The highest-scoring student</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) The 2nd highest-scoring student</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) The lowest-scoring student</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) All students except the first</button>
+            </div>
+            <div class="ans-reveal">Answer: B) The 2nd highest-scoring student (Kavya – 92)</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Quiz (Click any option to verify)</span><span>Slide 19</span></div>
+    </section>
+
+    <!-- SLIDE 20: Q&A Quiz (Q5-Q8) -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 20 – Knowledge Check (Q5 – Q8)</h2>
+        <span class="tag-chip">Interactive Quiz</span>
+      </div>
+      <div class="slide-body">
+        <div class="quiz-grid">
+          <div class="quiz-card">
+            <div class="quiz-q">5. How do you list each unique department name once from the students table?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) SELECT UNIQUE department FROM students;</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) SELECT DISTINCT department FROM students;</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) SELECT department FROM students LIMIT 1;</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) SELECT COUNT(department) FROM students;</button>
+            </div>
+            <div class="ans-reveal">Answer: B) SELECT DISTINCT department FROM students;</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">6. What is the output of SELECT COUNT(DISTINCT department) FROM students;?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) 10</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) 3</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) 4</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) 1</button>
+            </div>
+            <div class="ans-reveal">Answer: B) 3 (CSE, ECE, and IT)</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">7. Does GROUP BY guarantee that the output rows are sorted?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) Yes, always in descending order</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) No, you must use ORDER BY to explicitly sort results</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) Yes, if COUNT(*) is used</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) Only when HAVING is present</button>
+            </div>
+            <div class="ans-reveal">Answer: B) No, you must use ORDER BY to explicitly sort results</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">8. Does ORDER BY permanently change the row order stored inside the table?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) Yes, it updates the table on disk</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) No, it only arranges the displayed query output</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) Only when DESC is used</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) Only if PRIMARY KEY is sorted</button>
+            </div>
+            <div class="ans-reveal">Answer: B) No, it only arranges the displayed query output</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Quiz (Click any option to verify)</span><span>Slide 20</span></div>
+    </section>
+
+    <!-- SLIDE 21: Q&A Quiz (Q9-Q10) & Closing -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Slide 21 – Knowledge Check (Q9 – Q10)</h2>
+        <span class="tag-chip">Final Review</span>
+      </div>
+      <div class="slide-body">
+        <div class="quiz-grid">
+          <div class="quiz-card">
+            <div class="quiz-q">9. What does ORDER BY department ASC, marks DESC do?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) Sorts marks first, then department</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) Sorts departments A–Z, and within each department sorts marks highest to lowest</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) Causes a syntax error because ASC and DESC cannot mix</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) Removes duplicate departments</button>
+            </div>
+            <div class="ans-reveal">Answer: B) Sorts departments A–Z, then marks highest to lowest within each</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">10. Which clause always comes last in a MySQL SELECT statement?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) HAVING</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">B) GROUP BY</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) ORDER BY</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">D) LIMIT</button>
+            </div>
+            <div class="ans-reveal">Answer: D) LIMIT</div>
+          </div>
+        </div>
+        <div class="card-box" style="text-align:center; margin-top:10px;">
+          <h3>Awesome Work Completing Day 7!</h3>
+          <p>You now know how to aggregate, group, filter, sort, deduplicate, and paginate data in MySQL.</p>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Day 7 – Sorting, Limiting &amp; Unique Results</span><span>Slide 21</span></div>
+    </section>
+
+  </main>
+
+  <!-- Slide Navigator Modal -->
+  <div class="modal-backdrop" id="indexModal" onclick="if(event.target===this) toggleIndex()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="color:var(--blue-900); font-size:1.3rem;">Jump to Slide</h3>
+        <button class="btn" onclick="toggleIndex()">✕ Close</button>
+      </div>
+      <div class="index-grid" id="indexGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    const progressBar = document.getElementById('progressBar');
+    const indexModal = document.getElementById('indexModal');
+    const indexGrid = document.getElementById('indexGrid');
+    let current = 0;
+
+    function showSlide(n) {
+      slides[current].classList.remove('active');
+      current = (n + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      slides[current].scrollTop = 0;
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+    }
+
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    function toggleIndex() {
+      indexModal.classList.toggle('open');
+    }
+
+    function buildIndex() {
+      slides.forEach((s, idx) => {
+        const h = s.querySelector('h1, h2');
+        const title = h ? h.textContent : `Slide ${idx + 1}`;
+        const btn = document.createElement('button');
+        btn.className = 'index-item';
+        btn.textContent = `${idx + 1}. ${title.replace(/^Slide \d+\s*[–-]\s*/i, '')}`;
+        btn.onclick = () => {
+          showSlide(idx);
+          toggleIndex();
+        };
+        indexGrid.appendChild(btn);
+      });
+    }
+
+    function copyCode(btn) {
+      const pre = btn.closest('.code-wrap').querySelector('pre');
+      navigator.clipboard.writeText(pre.innerText);
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1400);
+    }
+
+    function checkAns(btn, isCorrect) {
+      const card = btn.closest('.quiz-card');
+      const opts = card.querySelectorAll('.quiz-opt');
+      opts.forEach(o => o.classList.remove('correct', 'wrong'));
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      card.querySelector('.ans-reveal').style.display = 'block';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+      if (e.key === 'Escape' && indexModal.classList.contains('open')) toggleIndex();
+    });
+
+    buildIndex();
+    showSlide(0);
+  </script>
+</body>
+</html>
