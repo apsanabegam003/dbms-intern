@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DBMS &amp; MySQL Internship Slides</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top right, #dbeafe 0%, #f0f6ff 45%, #ffffff 100%);
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 720px;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 20px 45px -15px rgba(15, 41, 74, 0.14);
+    }
+
+    .top-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      color: #0f294a;
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: #475569;
+      font-size: 1rem;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    .card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-decoration: none;
+      background: #f8fafc;
+      border: 1px solid #bfdbfe;
+      border-left: 6px solid #2563eb;
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .card:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      background: #eff6ff;
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.12);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #1d4ed8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #0f294a;
+      margin-top: 4px;
+    }
+
+    .topics {
+      font-size: 0.88rem;
+      color: #475569;
+      margin-top: 4px;
+    }
+
+    .arrow {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #2563eb;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 600px) {
+      .container { padding: 26px; }
+      h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <span class="top-badge">DBMS &amp; MySQL Training</span>
+    <h1>Interactive Session Slides</h1>
+    <p class="subtitle">Select a session below to launch the presentation deck:</p>
+
+    <a class="card" href="./dbms-intern-aggregate-functions/">
+      <div>
+        <div class="badge">Day 6</div>
+        <div class="title">MySQL Aggregate Functions, GROUP BY &amp; HAVING</div>
+        <div class="topics">COUNT(), SUM(), AVG(), MIN(), MAX(), GROUP BY, HAVING &amp; Practical Lab</div>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+
+    <a class="card" href="./sorting-and-limiting-results/">
+      <div>
+        <div class="badge">Day 7</div>
+        <div class="title">Sorting &amp; Limiting Results</div>
+        <div class="topics">ORDER BY, ASC, DESC, LIMIT, OFFSET, DISTINCT &amp; Practical Lab</div>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+  </div>
+</body>
+</html>
