@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MySQL – Subqueries (thiranx_db) | DBMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f0f6ff;
+      --bg-card: #ffffff;
+      --blue-900: #0f294a;
+      --blue-800: #1e3a8a;
+      --blue-700: #1d4ed8;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-200: #bfdbfe;
+      --blue-100: #dbeafe;
+      --blue-50: #eff6ff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --shadow: 0 20px 45px -15px rgba(15, 41, 74, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top right, #dbeafe 0%, #f0f6ff 45%, #ffffff 100%);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      height: 60px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--blue-100);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--blue-900);
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--blue-700), var(--blue-500));
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1px solid var(--blue-100);
+      background: #fff;
+      color: var(--blue-800);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--blue-50);
+      border-color: var(--blue-500);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--blue-600);
+      color: #fff;
+      border-color: var(--blue-600);
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-700);
+      color: #fff;
+    }
+
+    .slide-counter {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--blue-800);
+      background: var(--blue-50);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--blue-100);
+      min-width: 88px;
+      text-align: center;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--blue-100);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue-600), #0ea5e9);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 26px;
+      overflow: hidden;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1200px;
+      height: 100%;
+      max-height: 770px;
+      background: var(--bg-card);
+      border-radius: 24px;
+      border: 1px solid #dbeafe;
+      box-shadow: var(--shadow);
+      padding: 34px 44px;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      animation: fadeIn 0.26s ease;
+      position: relative;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Slide */
+    .slide-hero {
+      background: linear-gradient(135deg, #0f294a 0%, #1d4ed8 60%, #2563eb 100%);
+      color: #fff;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 56px 64px;
+    }
+
+    .hero-tag {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .slide-hero h1 {
+      font-size: 3.1rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .slide-hero p {
+      font-size: 1.16rem;
+      color: #dbeafe;
+      max-width: 750px;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-pill {
+      font-family: 'JetBrains Mono', monospace;
+      background: #ffffff;
+      color: var(--blue-900);
+      font-weight: 700;
+      font-size: 0.96rem;
+      padding: 9px 18px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Slide Header */
+    .slide-header {
+      border-bottom: 2px solid var(--blue-50);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .slide-header h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--blue-900);
+      letter-spacing: -0.01em;
+    }
+
+    .tag-chip {
+      background: var(--blue-50);
+      color: var(--blue-700);
+      border: 1px solid var(--blue-100);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tag-red { background: var(--red-bg); color: var(--red-text); border-color: #fecaca; }
+    .tag-green { background: var(--green-bg); color: var(--green-text); border-color: #bbf7d0; }
+    .tag-amber { background: var(--amber-bg); color: var(--amber-text); border-color: #fde68a; }
+
+    /* Slide Body */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .lead-text {
+      font-size: 1.06rem;
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .card-box {
+      background: var(--blue-50);
+      border: 1px solid var(--blue-100);
+      border-radius: 16px;
+      padding: 16px 20px;
+    }
+
+    .card-box h3 {
+      font-size: 1.02rem;
+      color: var(--blue-800);
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+
+    ul.clean-list, ol.clean-list {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.96rem;
+      line-height: 1.48;
+    }
+
+    ul.clean-list li::marker, ol.clean-list li::marker {
+      color: var(--blue-600);
+      font-weight: 700;
+    }
+
+    /* Code Blocks */
+    .code-wrap {
+      background: var(--code-bg);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    .code-top {
+      background: #1e293b;
+      color: #93c5fd;
+      padding: 5px 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      border: none;
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .copy-btn:hover {
+      background: var(--blue-600);
+      color: #fff;
+    }
+
+    pre {
+      padding: 11px 15px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--code-text);
+      overflow-x: auto;
+    }
+
+    .kw { color: #60a5fa; font-weight: 700; }
+    .fn { color: #f472b6; font-weight: 700; }
+    .str { color: #34d399; }
+    .num { color: #fbbf24; }
+    .cmt { color: #94a3b8; font-style: italic; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--blue-100);
+    }
+
+    th {
+      background: var(--blue-700);
+      color: #fff;
+      text-align: left;
+      padding: 9px 14px;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 8px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      color: var(--text-main);
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .compact-table th, .compact-table td {
+      padding: 5.5px 11px;
+      font-size: 0.84rem;
+    }
+
+    /* Callouts */
+    .key-point {
+      background: #eff6ff;
+      border-left: 4px solid var(--blue-600);
+      padding: 10px 15px;
+      border-radius: 0 12px 12px 0;
+      font-size: 0.94rem;
+      color: var(--blue-900);
+      line-height: 1.48;
+    }
+
+    .error-box {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+      padding: 10px 15px;
+      border-radius: 0 12px 12px 0;
+      color: #7f1d1d;
+      font-size: 0.94rem;
+      line-height: 1.48;
+    }
+
+    .important-box {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 10px 15px;
+      border-radius: 0 12px 12px 0;
+      color: #78350f;
+      font-size: 0.94rem;
+      line-height: 1.48;
+    }
+
+    /* Execution Diagram */
+    .exec-diagram {
+      background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.15fr 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .query-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(147, 197, 253, 0.45);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .query-pill {
+      display: inline-block;
+      background: #3b82f6;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .inner-highlight {
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px dashed #fbbf24;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-top: 6px;
+      color: #fde68a;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+    }
+
+    .type-card {
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      border: 1.5px solid var(--blue-200);
+      border-top: 5px solid var(--blue-600);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .type-card h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--blue-900);
+    }
+
+    .type-card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    code.inline {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--blue-50);
+      color: var(--blue-800);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+      font-weight: 700;
+      border: 1px solid var(--blue-100);
+    }
+
+    .badge-pass {
+      background: var(--green-bg);
+      color: var(--green-text);
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    .badge-fail {
+      background: var(--red-bg);
+      color: var(--red-text);
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    /* Quiz Styling */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .quiz-card {
+      background: #f8fafc;
+      border: 1px solid #dbeafe;
+      border-radius: 14px;
+      padding: 13px 16px;
+    }
+
+    .quiz-q {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--blue-900);
+      margin-bottom: 7px;
+    }
+
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--blue-500);
+      background: var(--blue-50);
+    }
+
+    .quiz-opt.correct {
+      background: var(--green-bg);
+      border-color: #22c55e;
+      color: var(--green-text);
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      background: var(--red-bg);
+      border-color: #ef4444;
+      color: var(--red-text);
+    }
+
+    .ans-reveal {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--blue-700);
+      display: none;
+    }
+
+    /* Footer */
+    .slide-footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Slide Index Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 860px;
+      width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .index-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .index-item {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--blue-100);
+      background: var(--blue-50);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--blue-900);
+      cursor: pointer;
+    }
+
+    .index-item:hover { background: var(--blue-600); color: #fff; }
+
+    @media (max-width: 920px) {
+      .two-col, .three-col, .exec-diagram, .quiz-grid { grid-template-columns: 1fr; }
+      .slide { padding: 22px; }
+      .slide-hero h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">THIRANX_DB · SUBQUERIES</span>
+      <span>MySQL Subqueries with Students Table</span>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="toggleIndex()">☰ All Slides</button>
+      <button class="btn" onclick="prevSlide()">← Prev</button>
+      <span class="slide-counter" id="counter">1 / 16</span>
+      <button class="btn btn-primary" onclick="nextSlide()">Next →</button>
+      <button class="btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+    </div>
+  </header>
+  <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+
+  <!-- Presentation Stage -->
+  <main class="stage">
+
+    <!-- SLIDE 1: Title Slide -->
+    <section class="slide slide-hero active">
+      <div class="hero-tag">DBMS &amp; MySQL Practical Session · thiranx_db</div>
+      <h1>MYSQL – SUBQUERIES</h1>
+      <p>Understanding nested SQL queries step by step using our <code style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:6px;color:#fff;">students</code> table in <code style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:6px;color:#fff;">thiranx_db</code>.</p>
+      <div class="pill-grid">
+        <span class="hero-pill">Inner &amp; Outer Query</span>
+        <span class="hero-pill">Scalar Subquery</span>
+        <span class="hero-pill">Multi-Row (IN, ANY, ALL)</span>
+        <span class="hero-pill">Correlated Subquery</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: Reference Database & Table (thiranx_db.students) -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Our Database Setup: <code class="inline">thiranx_db.students</code></h2>
+        <span class="tag-chip">Reference Table</span>
+      </div>
+      <div class="slide-body">
+        <div class="code-wrap">
+          <div class="code-top"><span>SQL · SELECT DATABASE &amp; VIEW STUDENTS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">USE</span> thiranx_db;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> students;</pre>
+        </div>
+        <table class="compact-table">
+          <thead>
+            <tr><th>student_id</th><th>student_name</th><th>department</th><th>age</th><th>fees</th><th>marks</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Arun</td><td>CSE</td><td>21</td><td>50000</td><td>85</td></tr>
+            <tr><td>2</td><td>Bala</td><td>CSE</td><td>22</td><td>45000</td><td>90</td></tr>
+            <tr><td>3</td><td>Divya</td><td>ECE</td><td>20</td><td>40000</td><td>78</td></tr>
+            <tr><td>4</td><td>Kavya</td><td>ECE</td><td>21</td><td>42000</td><td>92</td></tr>
+            <tr><td>5</td><td>Rahul</td><td>IT</td><td>22</td><td>48000</td><td>75</td></tr>
+            <tr><td>6</td><td>Priya</td><td>IT</td><td>20</td><td>50000</td><td>88</td></tr>
+            <tr><td>7</td><td>Sanjay</td><td>CSE</td><td>21</td><td>46000</td><td>65</td></tr>
+            <tr><td>8</td><td>Meena</td><td>ECE</td><td>22</td><td>43000</td><td>80</td></tr>
+            <tr><td>9</td><td>Vijay</td><td>IT</td><td>21</td><td>47000</td><td>95</td></tr>
+            <tr><td>10</td><td>Nisha</td><td>CSE</td><td>20</td><td>49000</td><td>72</td></tr>
+          </tbody>
+        </table>
+        <div class="key-point">
+          <strong>Quick Reference Numbers:</strong> Overall Average Marks = <code class="inline">82</code> &nbsp;|&nbsp; CSE Avg = <code class="inline">78</code> &nbsp;|&nbsp; ECE Avg = <code class="inline">83.33</code> &nbsp;|&nbsp; IT Avg = <code class="inline">86</code>
+        </div>
+      </div>
+      <div class="slide-footer"><span>MySQL Subqueries · thiranx_db</span><span>Slide 2 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 3: Problem Motivation – Why Subquery? -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Problem Motivation – Why Do We Need a Subquery?</h2>
+        <span class="tag-chip tag-red">The Problem</span>
+      </div>
+      <div class="slide-body">
+        <div class="card-box">
+          <h3>Problem Statement</h3>
+          <p class="lead-text"><strong>Find students who scored more than the overall class average marks.</strong></p>
+          <p style="margin-top:6px; font-size:0.95rem; color:var(--text-muted);">What do we need to do? <strong>1)</strong> First find the average marks of all students. &nbsp;<strong>2)</strong> Then compare each student's marks with that average.</p>
+        </div>
+
+        <div class="two-col">
+          <div class="code-wrap">
+            <div class="code-top"><span>OUR FIRST ATTEMPT (DOES NOT WORK)</span></div>
+<pre><span class="kw">SELECT</span> student_name, marks
+<span class="kw">FROM</span> students
+<span class="kw">WHERE</span> marks &gt; <span class="fn">AVG</span>(marks);</pre>
+          </div>
+
+          <div class="error-box">
+            <strong style="display:block; margin-bottom:6px;">Why This Fails in MySQL:</strong>
+            <ul class="clean-list">
+              <li><code class="inline">AVG(marks)</code> needs the <strong>entire table</strong> at once.</li>
+              <li><code class="inline">WHERE</code> checks <strong>one student row at a time</strong>.</li>
+              <li>SQL cannot calculate an aggregate and compare individual rows in a single step!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>MySQL Subqueries · thiranx_db</span><span>Slide 3 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 4: Another Approach -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Another Approach – Two-Step Thinking</h2>
+        <span class="tag-chip">Introducing Subqueries</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">Since the problem cannot be solved in one step, we split it into two connected steps:</p>
+        <div class="two-col">
+          <div class="card-box">
+            <h3>What We Must Do</h3>
+            <ol class="clean-list" style="font-size:1.02rem; gap:10px;">
+              <li><strong>First:</strong> Calculate the class average marks (<code class="inline">82</code>).</li>
+              <li><strong>Then:</strong> Use that calculated value inside the main query to filter students.</li>
+            </ol>
+          </div>
+
+          <div class="card-box" style="background:#eff6ff; border-color:#93c5fd;">
+            <h3>What This Means in SQL</h3>
+            <ul class="clean-list" style="font-size:1.02rem; gap:10px;">
+              <li><strong>One query must run first.</strong></li>
+              <li><strong>Another query must use its result.</strong></li>
+              <li>Result: <strong>A query inside another query!</strong></li>
+            </ul>
+          </div>
+        </div>
+        <div class="key-point" style="text-align:center; font-size:1.02rem;">
+          <strong>Simple Analogy:</strong> <em>One question whose answer is needed to solve another question.</em>
+        </div>
+      </div>
+      <div class="slide-footer"><span>MySQL Subqueries · thiranx_db</span><span>Slide 4 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 5: What Is a Subquery? -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>What Is a Subquery?</h2>
+        <span class="tag-chip">Definition</span>
+      </div>
+      <div class="slide-body">
+        <div class="card-box">
+          <h3>Formal Definition</h3>
+          <p class="lead-text">A <strong>subquery</strong> in SQL is a query nested inside another SQL query that supplies data to the outer (main) query for filtering, comparison, or computation.</p>
+        </div>
+
+        <div class="two-col">
+          <div class="card-box" style="background:#f8fafc;">
+            <h3>Easy Breakdown</h3>
+            <ul class="clean-list" style="font-size:1rem;">
+              <li><strong>Inner Query (Subquery):</strong> Runs first and finds a value or list of values.</li>
+              <li><strong>Outer Query (Main Query):</strong> Uses that inner result to return the final rows.</li>
+            </ul>
+          </div>
+
+          <div class="key-point" style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+            <strong style="font-size:1.08rem; margin-bottom:6px;">Remember This:</strong>
+            <span style="font-family:'JetBrains Mono', monospace; font-size:1.02rem;">Subquery = Helper Query inside Main Query</span>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>MySQL Subqueries · thiranx_db</span><span>Slide 5 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 6: How SQL Executes a Subquery -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>How SQL Executes a Subquery</h2>
+        <span class="tag-chip">Execution Flow</span>
+      </div>
+      <div class="slide-body">
+        <div class="exec-diagram">
+          <div class="query-box">
+            <span class="query-pill">Outer Query (students)</span>
+            <pre style="padding:4px 0; background:transparent; font-size:0.88rem;"><span class="kw">SELECT</span> student_name, marks
+<span class="kw">FROM</span> students
+<span class="kw">WHERE</span> marks &gt; (</pre>
+            <div class="inner-highlight">
+              <strong>Inner Subquery:</strong><br/>
+              SELECT AVG(marks) FROM students
+            </div>
+            <pre style="padding:4px 0; background:transparent; font-size:0.88rem;">);</pre>
+          </div>
+
+          <div style="text-align:center; font-size:2rem; font-weight:800; color:#93c5fd;">➔</div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="background:rgba(255,255,255,0.12); padding:10px 14px; border-radius:10px;">
+              <strong>Step 1: Run the Inner Query</strong><br/>
+              <span style="font-size:0.86rem; color:#dbeafe;">Calculates <code style="color:#fde68a;">AVG(marks)</code> across all 10 students → <code style="color:#fde68a;">82</code>.</span>
+            </div>
+            <div style="background:rgba(255,255,255,0.12); padding:10px 14px; border-radius:10px;">
+              <strong>Step 2: Replace the Subquery</strong><br/>
+              <span style="font-size:0.86rem; color:#dbeafe;">MySQL rewrites the condition as <code style="color:#fde68a;">WHERE marks &gt; 82</code>.</span>
+            </div>
+            <div style="background:rgba(255,255,255,0.12); padding:10px 14px; border-radius:10px;">
+              <strong>Step 3: Execute the Outer Query</strong><br/>
+              <span style="font-size:0.86rem; color:#dbeafe;">Checks each student row and returns those scoring above 82.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>MySQL Subqueries · thiranx_db</span><span>Slide 6 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 7: Worked Example Trace on Students Table -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Step-by-Step Trace: Students Scoring Above Average</h2>
+        <span class="tag-chip tag-green">Worked Example</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div>
+            <p style="font-size:0.88rem; font-weight:800; color:var(--blue-900); margin-bottom:6px;">Row-by-Row Check (<code class="inline">marks &gt; 82</code>):</p>
+            <table class="compact-table">
+              <thead><tr><th>student_name</th><th>marks</th><th>Condition (&gt; 82)</th></tr></thead>
+              <tbody>
+                <tr><td>Arun</td><td>85</td><td><span class="badge-pass">✔ Keep</span></td></tr>
+                <tr><td>Bala</td><td>90</td><td><span class="badge-pass">✔ Keep</span></td></tr>
+                <tr><td>Divya</td><td>78</td><td><span class="badge-fail">✘ Skip</span></td></tr>
+                <tr><td>Kavya</td><td>92</td><td><span class="badge-pass">✔ Keep</span></td></tr>
+                <tr><td>Rahul</td><td>75</td><td><span class="badge-fail">✘ Skip</span></td></tr>
+                <tr><td>Priya</td><td>88</td><td><span class="badge-pass">✔ Keep</span></td></tr>
+                <tr><td>Sanjay</td><td>65</td><td><span class="badge-fail">✘ Skip</span></td></tr>
+                <tr><td>Meena</td><td>80</td><td><span class="badge-fail">✘ Skip</span></td></tr>
+                <tr><td>Vijay</td><td>95</td><td><span class="badge-pass">✔ Keep</span></td></tr>
+                <tr><td>Nisha</td><td>72</td><td><span class="badge-fail">✘ Skip</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="code-wrap">
+              <div class="code-top"><span>SQL QUERY</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> student_name, department, marks
+<span class="kw">FROM</span> students
+<span class="kw">WHERE</span> marks &gt; (
+    <span class="kw">SELECT</span> <span class="fn">AVG</span>(marks)
+    <span class="kw">FROM</span> students
+);</pre>
+            </div>
+
+            <div>
+              <p style="font-size:0.88rem; font-weight:800; color:var(--blue-900); margin-bottom:6px;">Final Output (5 Students):</p>
+              <table class="compact-table">
+                <thead><tr><th>student_name</th><th>department</th><th>marks</th></tr></thead>
+                <tbody>
+                  <tr><td>Arun</td><td>CSE</td><td>85</td></tr>
+                  <tr><td>Bala</td><td>CSE</td><td>90</td></tr>
+                  <tr><td>Kavya</td><td>ECE</td><td>92</td></tr>
+                  <tr><td>Priya</td><td>IT</td><td>88</td></tr>
+                  <tr><td>Vijay</td><td>IT</td><td>95</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>MySQL Subqueries · thiranx_db</span><span>Slide 7 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 8: Main Types of Subqueries -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Main Types of Subqueries</h2>
+        <span class="tag-chip">Classification</span>
+      </div>
+      <div class="slide-body">
+        <div class="key-point">
+          <strong>Key Idea:</strong> Subqueries are grouped based on <strong>what the subquery returns</strong> and <strong>how it executes</strong>.
+        </div>
+        <div class="three-col">
+          <div class="type-card">
+            <span class="tag-chip" style="align-self:flex-start;">Type 1</span>
+            <h3>Scalar (Single-Row) Subquery</h3>
+            <p>Returns <strong>precisely one value</strong> (1 row × 1 column). Used with single-value operators like <code class="inline">=</code>, <code class="inline">&gt;</code>, <code class="inline">&lt;</code>.</p>
+          </div>
+          <div class="type-card">
+            <span class="tag-chip" style="align-self:flex-start;">Type 2</span>
+            <h3>Multi-Row Subquery</h3>
+            <p>Returns <strong>multiple rows</strong> (a list of values). Used with list operators: <code class="inline">IN</code>, <code class="inline">ANY</code>, <code class="inline">ALL</code>, <code class="inline">EXISTS</code>.</p>
+          </div>
+          <div class="type-card">
+            <span class="tag-chip" style="align-self:flex-start;">Type 3</span>
+            <h3>Correlated Subquery</h3>
+            <p>Depends on the outer query and <strong>executes once for every row</strong> processed by the outer query.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>MySQL Subqueries · thiranx_db</span><span>Slide 8 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 9: Scalar (Single-Row) Subquery -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>1. Scalar (Single-Row) Subquery</h2>
+        <span class="tag-chip">Returns 1 Value</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">A <strong>scalar subquery</strong> returns one single value (1 row × 1 column). Ideal when comparing against an aggregate like <code class="inline">AVG()</code>, <code class="inline">MAX()</code>, or <code class="inline">MIN()</code>.</p>
+        <div class="two-col">
+          <div class="card-box">
+            <h3>Example Problem</h3>
+            <p style="font-size:0.96rem; margin-bottom:10px;"><strong>Find the student who scored the highest marks in the college.</strong></p>
+            <ul class="clean-list" style="font-size:0.92rem;">
+              <li>Inner query <code class="inline">SELECT MAX(marks) FROM students</code> returns <code class="inline">95</code>.</li>
+              <li>Outer query finds the student whose <code class="inline">marks = 95</code>.</li>
+            </ul>
+            <div class="important-box" style="margin-top:12px;">
+              <strong>Important Point:</strong> A scalar subquery executes <strong>only once</strong>.
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="code-wrap">
+              <div class="code-top"><span>SQL · SCALAR SUBQUERY</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> student_name, department, marks
+<span class="kw">FROM</span> students
+<span class="kw">WHERE</span> marks = (
+    <span class="kw">SELECT</span> <span class="fn">MAX</span>(marks)
+    <span class="kw">FROM</span> students
+);</pre>
+            </div>
+            <table>
+              <thead><tr><th>student_name</th><th>department</th><th>marks</th></tr></thead>
+              <tbody><tr><td>Vijay</td><td>IT</td><td>95</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>MySQL Subqueries · thiranx_db</span><span>Slide 9 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 10: Multi-Row Subquery -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>2. Multi-Row Subquery</h2>
+        <span class="tag-chip">Returns Multiple Rows</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">A <strong>multi-row subquery</strong> returns a list of multiple values. Because it returns multiple rows, we cannot use <code class="inline">=</code>; instead we use <code class="inline">IN</code>, <code class="inline">ANY</code>, <code class="inline">ALL</code>, or <code class="inline">EXISTS</code>.</p>
+        <div class="two-col">
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="card-box">
+              <h3>Example Problem</h3>
+              <p style="font-size:0.95rem;"><strong>Find students studying in departments whose average marks are above 82.</strong></p>
+              <ul class="clean-list" style="font-size:0.9rem; margin-top:6px;">
+                <li><strong>Step 1 (Inner Query):</strong> Finds departments with <code class="inline">AVG(marks) &gt; 82</code> → returns <code class="inline">('ECE', 'IT')</code>.</li>
+                <li><strong>Step 2 (Outer Query):</strong> Uses <code class="inline">WHERE department IN ('ECE', 'IT')</code>.</li>
+              </ul>
+            </div>
+            <div class="code-wrap">
+              <div class="code-top"><span>SQL · MULTI-ROW SUBQUERY</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> student_name, department, marks
+<span class="kw">FROM</span> students
+<span class="kw">WHERE</span> department <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> department
+    <span class="kw">FROM</span> students
+    <span class="kw">GROUP BY</span> department
+    <span class="kw">HAVING</span> <span class="fn">AVG</span>(marks) &gt; <span class="num">82</span>
+);</pre>
+            </div>
+          </div>
+
+          <div>
+            <p style="font-size:0.86rem; font-weight:800; color:var(--blue-900); margin-bottom:6px;">Expected Output (ECE &amp; IT Students):</p>
+            <table class="compact-table">
+              <thead><tr><th>student_name</th><th>department</th><th>marks</th></tr></thead>
+              <tbody>
+                <tr><td>Divya</td><td>ECE</td><td>78</td></tr>
+                <tr><td>Kavya</td><td>ECE</td><td>92</td></tr>
+                <tr><td>Rahul</td><td>IT</td><td>75</td></tr>
+                <tr><td>Priya</td><td>IT</td><td>88</td></tr>
+                <tr><td>Meena</td><td>ECE</td><td>80</td></tr>
+                <tr><td>Vijay</td><td>IT</td><td>95</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>MySQL Subqueries · thiranx_db</span><span>Slide 10 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 11: Correlated Subquery (Concept) -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>3. Correlated Subquery – Concept &amp; How It Works</h2>
+        <span class="tag-chip tag-amber">Row-by-Row Execution</span>
+      </div>
+      <div class="slide-body">
+        <div class="card-box">
+          <h3>What Is a Correlated Subquery?</h3>
+          <p class="lead-text">A <strong>correlated subquery</strong> depends on the outer query for its values. Unlike scalar or multi-row subqueries that run once independently, it <strong>executes once for every row</strong> processed by the outer query.</p>
+        </div>
+
+        <div class="two-col">
+          <div class="card-box" style="background:#f8fafc;">
+            <h3>Example Problem</h3>
+            <p style="font-size:0.96rem; margin-bottom:8px;"><strong>Find students who scored more than the average marks of their own department.</strong></p>
+            <ol class="clean-list" style="font-size:0.9rem;">
+              <li>Take the current student's <code class="inline">department</code> (<code class="inline">s1.department</code>).</li>
+              <li>Calculate the average marks of <em>that specific department</em>.</li>
+              <li>Compare the student's marks with their department average.</li>
+            </ol>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-top"><span>SQL · CORRELATED SUBQUERY</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">SELECT</span> s1.student_name, s1.department, s1.marks
+<span class="kw">FROM</span> students s1
+<span class="kw">WHERE</span> s1.marks &gt; (
+    <span class="kw">SELECT</span> <span class="fn">AVG</span>(s2.marks)
+    <span class="kw">FROM</span> students s2
+    <span class="kw">WHERE</span> s2.department = s1.department
+);</pre>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>MySQL Subqueries · thiranx_db</span><span>Slide 11 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 12: Correlated Subquery – Execution Trace -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Correlated Subquery – Step-by-Step Execution</h2>
+        <span class="tag-chip tag-amber">Department-Wise Trace</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div class="card-box">
+            <h3>How MySQL Evaluates Each Student</h3>
+            <ul class="clean-list" style="font-size:0.9rem; gap:7px;">
+              <li><strong>CSE (Avg = 78):</strong>
+                <br/>• Arun: <code class="inline">85 &gt; 78</code> <span class="badge-pass">✔</span> &nbsp;|&nbsp; Bala: <code class="inline">90 &gt; 78</code> <span class="badge-pass">✔</span>
+                <br/>• Sanjay: <code class="inline">65 &gt; 78</code> <span class="badge-fail">✘</span> &nbsp;|&nbsp; Nisha: <code class="inline">72 &gt; 78</code> <span class="badge-fail">✘</span>
+              </li>
+              <li><strong>ECE (Avg = 83.33):</strong>
+                <br/>• Kavya: <code class="inline">92 &gt; 83.33</code> <span class="badge-pass">✔</span>
+                <br/>• Divya: <code class="inline">78 &gt; 83.33</code> <span class="badge-fail">✘</span> &nbsp;|&nbsp; Meena: <code class="inline">80 &gt; 83.33</code> <span class="badge-fail">✘</span>
+              </li>
+              <li><strong>IT (Avg = 86):</strong>
+                <br/>• Priya: <code class="inline">88 &gt; 86</code> <span class="badge-pass">✔</span> &nbsp;|&nbsp; Vijay: <code class="inline">95 &gt; 86</code> <span class="badge-pass">✔</span>
+                <br/>• Rahul: <code class="inline">75 &gt; 86</code> <span class="badge-fail">✘</span>
+              </li>
+            </ul>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <p style="font-weight:800; color:var(--blue-900); margin-bottom:6px;">Final Output (Top Scorers in Each Dept):</p>
+              <table class="compact-table">
+                <thead><tr><th>student_name</th><th>department</th><th>marks</th></tr></thead>
+                <tbody>
+                  <tr><td>Arun</td><td>CSE</td><td>85</td></tr>
+                  <tr><td>Bala</td><td>CSE</td><td>90</td></tr>
+                  <tr><td>Kavya</td><td>ECE</td><td>92</td></tr>
+                  <tr><td>Priya</td><td>IT</td><td>88</td></tr>
+                  <tr><td>Vijay</td><td>IT</td><td>95</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="important-box">
+              <strong>Important Point:</strong> Correlated subqueries can be <strong>slow for large tables</strong> because the inner query runs repeatedly for every row.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>MySQL Subqueries · thiranx_db</span><span>Slide 12 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 13: Comparison & When to Use Which -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Normal vs. Correlated Subquery &amp; Decision Guide</h2>
+        <span class="tag-chip">Summary Matrix</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div>
+            <h3 style="color:var(--blue-900); margin-bottom:6px; font-size:1rem;">Normal vs. Correlated Subquery</h3>
+            <table class="compact-table">
+              <thead>
+                <tr><th>Feature</th><th>Normal Subquery</th><th>Correlated Subquery</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Runs</strong></td><td>Once</td><td>Once per outer row</td></tr>
+                <tr><td><strong>References outer query</strong></td><td>No</td><td>Yes</td></tr>
+                <tr><td><strong>Speed</strong></td><td>Faster</td><td>Slower on large data</td></tr>
+                <tr><td><strong>Dependency</strong></td><td>Independent</td><td>Dependent on outer row</td></tr>
+                <tr><td><strong>Use case</strong></td><td>Static filter value/list</td><td>Row-by-row group comparison</td></tr>
+                <tr><td><strong>Can rewrite as JOIN?</strong></td><td>Sometimes / N/A</td><td>Often (for better speed)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <h3 style="color:var(--blue-900); margin-bottom:6px; font-size:1rem;">When to Use Which Subquery</h3>
+            <table class="compact-table">
+              <thead>
+                <tr><th>Situation</th><th>Recommended Approach</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Need a single calculated value</td><td><strong>Scalar Subquery</strong> (<code class="inline">=, &gt;, &lt;</code>)</td></tr>
+                <tr><td>Need multiple values / list match</td><td><strong>Multi-Row Subquery</strong> (<code class="inline">IN, ANY, ALL</code>)</td></tr>
+                <tr><td>Compare row-by-row per department</td><td><strong>Correlated Subquery</strong></td></tr>
+                <tr><td>Large dataset performance matters</td><td>Rewrite as a <strong>JOIN</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>MySQL Subqueries · thiranx_db</span><span>Slide 13 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 14: Practical Assignment -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Practical Assignment (<code class="inline">thiranx_db.students</code>)</h2>
+        <span class="tag-chip tag-green">Hands-on Practice</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">Write SQL subquery queries on <code class="inline">thiranx_db.students</code> for the following tasks:</p>
+        <div class="card-box">
+          <ol class="clean-list" style="font-size:1rem; gap:10px;">
+            <li>Find students who paid <strong>more than the average fees</strong> (<code class="inline">AVG(fees)</code>) of all students.</li>
+            <li>Display the student(s) who scored the <strong>lowest marks</strong> (<code class="inline">MIN(marks)</code>) using a scalar subquery.</li>
+            <li>Find the student with the <strong>second highest marks</strong> using a subquery (<code class="inline">WHERE marks &lt; (SELECT MAX(marks) ...)</code>).</li>
+            <li>List all students belonging to departments that have <strong>more than 3 students</strong> (using <code class="inline">IN</code>).</li>
+            <li>Find students who paid <strong>less than the average fees of their own department</strong> (using a correlated subquery).</li>
+          </ol>
+        </div>
+      </div>
+      <div class="slide-footer"><span>MySQL Subqueries · thiranx_db</span><span>Slide 14 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 15: Knowledge Check Quiz (Q1-Q4) -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Knowledge Check – Subqueries Quiz (Q1 – Q4)</h2>
+        <span class="tag-chip">Interactive Quiz</span>
+      </div>
+      <div class="slide-body">
+        <div class="quiz-grid">
+          <div class="quiz-card">
+            <div class="quiz-q">1. Which query executes first in a normal SQL subquery?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) The outer query</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) The inner query (subquery)</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) Both execute simultaneously</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) ORDER BY executes first</button>
+            </div>
+            <div class="ans-reveal">Answer: B) The inner query runs first and supplies its result to the outer query.</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">2. Why does SELECT * FROM students WHERE marks &gt; AVG(marks); fail?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, true)">A) WHERE checks one row at a time and cannot directly use aggregate functions</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">B) AVG() only works on fees</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) Missing ORDER BY</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) AVG() requires DISTINCT</button>
+            </div>
+            <div class="ans-reveal">Answer: A) WHERE filters row by row and cannot evaluate table-wide aggregates directly.</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">3. Which operator is used when a subquery returns multiple rows?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) =</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) IN</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) &lt;&gt;</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) BETWEEN</button>
+            </div>
+            <div class="ans-reveal">Answer: B) IN (as well as ANY, ALL, or EXISTS) handles multi-row lists.</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">4. How many times does a correlated subquery execute?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) Only once for the entire table</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) Once for every row processed by the outer query</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) Twice per query</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) Never</button>
+            </div>
+            <div class="ans-reveal">Answer: B) Once for every row processed by the outer query.</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Click any option to check your answer</span><span>Slide 15 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 16: Thank You & Recap -->
+    <section class="slide slide-hero">
+      <div class="hero-tag">thiranx_db · Session Complete</div>
+      <h1>THANK YOU!</h1>
+      <p>You now know how to solve multi-step problems on <code style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:6px;color:#fff;">thiranx_db.students</code> using Scalar, Multi-Row, and Correlated Subqueries.</p>
+      <div class="pill-grid">
+        <span class="hero-pill">Inner Query Runs First</span>
+        <span class="hero-pill">Scalar = 1 Value</span>
+        <span class="hero-pill">Multi-Row = List (IN)</span>
+        <span class="hero-pill">Correlated = Row-by-Row</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Slide Navigator Modal -->
+  <div class="modal-backdrop" id="indexModal" onclick="if(event.target===this) toggleIndex()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="color:var(--blue-900); font-size:1.3rem;">Jump to Slide</h3>
+        <button class="btn" onclick="toggleIndex()">✕ Close</button>
+      </div>
+      <div class="index-grid" id="indexGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    const progressBar = document.getElementById('progressBar');
+    const indexModal = document.getElementById('indexModal');
+    const indexGrid = document.getElementById('indexGrid');
+    let current = 0;
+
+    function showSlide(n) {
+      slides[current].classList.remove('active');
+      current = (n + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      slides[current].scrollTop = 0;
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+    }
+
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    function toggleIndex() {
+      indexModal.classList.toggle('open');
+    }
+
+    function buildIndex() {
+      slides.forEach((s, idx) => {
+        const h = s.querySelector('h1, h2');
+        const title = h ? h.innerText : `Slide ${idx + 1}`;
+        const btn = document.createElement('button');
+        btn.className = 'index-item';
+        btn.textContent = `${idx + 1}. ${title}`;
+        btn.onclick = () => {
+          showSlide(idx);
+          toggleIndex();
+        };
+        indexGrid.appendChild(btn);
+      });
+    }
+
+    function copyCode(btn) {
+      const pre = btn.closest('.code-wrap').querySelector('pre');
+      navigator.clipboard.writeText(pre.innerText);
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1400);
+    }
+
+    function checkAns(btn, isCorrect) {
+      const card = btn.closest('.quiz-card');
+      const opts = card.querySelectorAll('.quiz-opt');
+      opts.forEach(o => o.classList.remove('correct', 'wrong'));
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      card.querySelector('.ans-reveal').style.display = 'block';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+      if (e.key === 'Escape' && indexModal.classList.contains('open')) toggleIndex();
+    });
+
+    buildIndex();
+    showSlide(0);
+  </script>
+</body>
+</html>
