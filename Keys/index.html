@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DBMS – Types of Keys (company_keys_db) | MySQL Presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f0f6ff;
+      --bg-card: #ffffff;
+      --blue-900: #0f294a;
+      --blue-800: #1e3a8a;
+      --blue-700: #1d4ed8;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-200: #bfdbfe;
+      --blue-100: #dbeafe;
+      --blue-50: #eff6ff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --shadow: 0 20px 45px -15px rgba(15, 41, 74, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top right, #dbeafe 0%, #f0f6ff 45%, #ffffff 100%);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      height: 60px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--blue-100);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--blue-900);
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--blue-700), var(--blue-500));
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1px solid var(--blue-100);
+      background: #fff;
+      color: var(--blue-800);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--blue-50);
+      border-color: var(--blue-500);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--blue-600);
+      color: #fff;
+      border-color: var(--blue-600);
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-700);
+      color: #fff;
+    }
+
+    .slide-counter {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--blue-800);
+      background: var(--blue-50);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--blue-100);
+      min-width: 88px;
+      text-align: center;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--blue-100);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue-600), #0ea5e9);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 26px;
+      overflow: hidden;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1200px;
+      height: 100%;
+      max-height: 770px;
+      background: var(--bg-card);
+      border-radius: 24px;
+      border: 1px solid #dbeafe;
+      box-shadow: var(--shadow);
+      padding: 34px 44px;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      animation: fadeIn 0.26s ease;
+      position: relative;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Slide */
+    .slide-hero {
+      background: linear-gradient(135deg, #0f294a 0%, #1d4ed8 60%, #2563eb 100%);
+      color: #fff;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 56px 64px;
+    }
+
+    .hero-tag {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .slide-hero h1 {
+      font-size: 3.1rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .slide-hero p {
+      font-size: 1.16rem;
+      color: #dbeafe;
+      max-width: 780px;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-pill {
+      font-family: 'JetBrains Mono', monospace;
+      background: #ffffff;
+      color: var(--blue-900);
+      font-weight: 700;
+      font-size: 0.94rem;
+      padding: 9px 18px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Slide Header */
+    .slide-header {
+      border-bottom: 2px solid var(--blue-50);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .slide-header h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--blue-900);
+      letter-spacing: -0.01em;
+    }
+
+    .tag-chip {
+      background: var(--blue-50);
+      color: var(--blue-700);
+      border: 1px solid var(--blue-100);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tag-red { background: var(--red-bg); color: var(--red-text); border-color: #fecaca; }
+    .tag-green { background: var(--green-bg); color: var(--green-text); border-color: #bbf7d0; }
+    .tag-amber { background: var(--amber-bg); color: var(--amber-text); border-color: #fde68a; }
+
+    /* Slide Body */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .lead-text {
+      font-size: 1.05rem;
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .card-box {
+      background: var(--blue-50);
+      border: 1px solid var(--blue-100);
+      border-radius: 16px;
+      padding: 16px 20px;
+    }
+
+    .card-box h3 {
+      font-size: 1.02rem;
+      color: var(--blue-800);
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+
+    ul.clean-list, ol.clean-list {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.95rem;
+      line-height: 1.48;
+    }
+
+    ul.clean-list li::marker, ol.clean-list li::marker {
+      color: var(--blue-600);
+      font-weight: 700;
+    }
+
+    /* Code Blocks */
+    .code-wrap {
+      background: var(--code-bg);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    .code-top {
+      background: #1e293b;
+      color: #93c5fd;
+      padding: 5px 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      border: none;
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .copy-btn:hover {
+      background: var(--blue-600);
+      color: #fff;
+    }
+
+    pre {
+      padding: 11px 15px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      line-height: 1.48;
+      color: var(--code-text);
+      overflow-x: auto;
+    }
+
+    .kw { color: #60a5fa; font-weight: 700; }
+    .fn { color: #f472b6; font-weight: 700; }
+    .str { color: #34d399; }
+    .num { color: #fbbf24; }
+    .cmt { color: #94a3b8; font-style: italic; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--blue-100);
+    }
+
+    th {
+      background: var(--blue-700);
+      color: #fff;
+      text-align: left;
+      padding: 9px 14px;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 8px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      color: var(--text-main);
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .compact-table th, .compact-table td {
+      padding: 5.5px 11px;
+      font-size: 0.84rem;
+    }
+
+    /* Callouts */
+    .key-point {
+      background: #eff6ff;
+      border-left: 4px solid var(--blue-600);
+      padding: 10px 15px;
+      border-radius: 0 12px 12px 0;
+      font-size: 0.94rem;
+      color: var(--blue-900);
+      line-height: 1.48;
+    }
+
+    .error-box {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+      padding: 10px 15px;
+      border-radius: 0 12px 12px 0;
+      color: #7f1d1d;
+      font-size: 0.94rem;
+      line-height: 1.48;
+    }
+
+    .important-box {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 10px 15px;
+      border-radius: 0 12px 12px 0;
+      color: #78350f;
+      font-size: 0.94rem;
+      line-height: 1.48;
+    }
+
+    /* Visual Hierarchy Diagram */
+    .hierarchy-box {
+      background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tier-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      border-radius: 12px;
+      padding: 10px 16px;
+    }
+
+    .tier-badge {
+      background: #3b82f6;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Relationship Link Diagram (Foreign Key) */
+    .rel-diagram {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 14px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1.5px solid var(--blue-200);
+      border-radius: 16px;
+      padding: 16px 20px;
+    }
+
+    .rel-table {
+      background: #fff;
+      border: 1.5px solid var(--blue-600);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .rel-table-head {
+      background: var(--blue-700);
+      color: #fff;
+      font-weight: 800;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .rel-row {
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      border-bottom: 1px solid #e2e8f0;
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .pk-tag {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.75rem;
+    }
+
+    .fk-tag {
+      background: var(--green-bg);
+      color: var(--green-text);
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.75rem;
+    }
+
+    code.inline {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--blue-50);
+      color: var(--blue-800);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+      font-weight: 700;
+      border: 1px solid var(--blue-100);
+    }
+
+    /* Quiz Styling */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .quiz-card {
+      background: #f8fafc;
+      border: 1px solid #dbeafe;
+      border-radius: 14px;
+      padding: 13px 16px;
+    }
+
+    .quiz-q {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--blue-900);
+      margin-bottom: 7px;
+    }
+
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--blue-500);
+      background: var(--blue-50);
+    }
+
+    .quiz-opt.correct {
+      background: var(--green-bg);
+      border-color: #22c55e;
+      color: var(--green-text);
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      background: var(--red-bg);
+      border-color: #ef4444;
+      color: var(--red-text);
+    }
+
+    .ans-reveal {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--blue-700);
+      display: none;
+    }
+
+    /* Footer */
+    .slide-footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Slide Index Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 860px;
+      width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .index-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .index-item {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--blue-100);
+      background: var(--blue-50);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--blue-900);
+      cursor: pointer;
+    }
+
+    .index-item:hover { background: var(--blue-600); color: #fff; }
+
+    @media (max-width: 920px) {
+      .two-col, .three-col, .rel-diagram, .quiz-grid { grid-template-columns: 1fr; }
+      .slide { padding: 22px; }
+      .slide-hero h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">COMPANY_KEYS_DB · KEYS</span>
+      <span>Types of Keys in DBMS &amp; MySQL</span>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="toggleIndex()">☰ All Slides</button>
+      <button class="btn" onclick="prevSlide()">← Prev</button>
+      <span class="slide-counter" id="counter">1 / 15</span>
+      <button class="btn btn-primary" onclick="nextSlide()">Next →</button>
+      <button class="btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+    </div>
+  </header>
+  <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+
+  <!-- Presentation Stage -->
+  <main class="stage">
+
+    <!-- SLIDE 1: Title Slide -->
+    <section class="slide slide-hero active">
+      <div class="hero-tag">DBMS &amp; MySQL Practical Session · Separate Practice DB</div>
+      <h1>TYPES OF KEYS IN DBMS</h1>
+      <p>Learn all 7 types of keys step by step using a dedicated <code style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:6px;color:#fff;">company_keys_db</code> database with <code style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:6px;color:#fff;">departments</code>, <code style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:6px;color:#fff;">employees</code>, and <code style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:6px;color:#fff;">project_assignments</code> tables.</p>
+      <div class="pill-grid">
+        <span class="hero-pill">Super &amp; Candidate Key</span>
+        <span class="hero-pill">Primary &amp; Alternate Key</span>
+        <span class="hero-pill">Unique Key</span>
+        <span class="hero-pill">Foreign &amp; Composite Key</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: Creating Our Separate Practice Database (company_keys_db) -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Step 1: Create Separate Database (<code class="inline">company_keys_db</code>)</h2>
+        <span class="tag-chip tag-green">Database Setup</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">Run this script in MySQL Workbench to create a clean database specifically for practicing Keys:</p>
+        <div class="two-col">
+          <div class="code-wrap">
+            <div class="code-top"><span>SQL · CREATE DATABASE &amp; PARENT TABLE</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">CREATE DATABASE</span> company_keys_db;
+<span class="kw">USE</span> company_keys_db;
+
+<span class="cmt">-- Parent Table: departments</span>
+<span class="kw">CREATE TABLE</span> departments (
+    dept_id <span class="kw">INT PRIMARY KEY</span>,
+    dept_name <span class="kw">VARCHAR</span>(<span class="num">40</span>) <span class="kw">NOT NULL UNIQUE</span>,
+    location <span class="kw">VARCHAR</span>(<span class="num">40</span>)
+);
+
+<span class="kw">INSERT INTO</span> departments <span class="kw">VALUES</span>
+(<span class="num">10</span>, <span class="str">'Engineering'</span>, <span class="str">'Chennai'</span>),
+(<span class="num">20</span>, <span class="str">'Marketing'</span>,   <span class="str">'Bengaluru'</span>),
+(<span class="num">30</span>, <span class="str">'Finance'</span>,     <span class="str">'Hyderabad'</span>);</pre>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-top"><span>SQL · CREATE CHILD TABLE (employees)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cmt">-- Child Table: employees</span>
+<span class="kw">CREATE TABLE</span> employees (
+    emp_id <span class="kw">INT PRIMARY KEY</span>,
+    emp_code <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL UNIQUE</span>,
+    emp_name <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    email <span class="kw">VARCHAR</span>(<span class="num">80</span>) <span class="kw">UNIQUE</span>,
+    dept_id <span class="kw">INT</span>,
+    salary <span class="kw">INT</span>,
+    <span class="kw">FOREIGN KEY</span> (dept_id) <span class="kw">REFERENCES</span> departments(dept_id)
+);</pre>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>DBMS Keys · company_keys_db</span><span>Slide 2 / 15</span></div>
+    </section>
+
+    <!-- SLIDE 3: Sample Data in company_keys_db -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Sample Dataset: <code class="inline">employees</code> &amp; <code class="inline">departments</code></h2>
+        <span class="tag-chip">Reference Tables</span>
+      </div>
+      <div class="slide-body">
+        <div class="code-wrap">
+          <div class="code-top"><span>SQL · INSERT SAMPLE EMPLOYEES</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">INSERT INTO</span> employees <span class="kw">VALUES</span>
+(<span class="num">101</span>, <span class="str">'EMP01'</span>, <span class="str">'Karthik'</span>, <span class="str">'karthik@corp.in'</span>, <span class="num">10</span>, <span class="num">65000</span>),
+(<span class="num">102</span>, <span class="str">'EMP02'</span>, <span class="str">'Ananya'</span>,  <span class="str">'ananya@corp.in'</span>,  <span class="num">10</span>, <span class="num">72000</span>),
+(<span class="num">103</span>, <span class="str">'EMP03'</span>, <span class="str">'Karthik'</span>, <span class="str">'karthik.m@corp.in'</span>, <span class="num">20</span>, <span class="num">55000</span>),
+(<span class="num">104</span>, <span class="str">'EMP04'</span>, <span class="str">'Sneha'</span>,   <span class="kw">NULL</span>,              <span class="num">30</span>, <span class="num">60000</span>),
+(<span class="num">105</span>, <span class="str">'EMP05'</span>, <span class="str">'Vikram'</span>,  <span class="str">'vikram@corp.in'</span>,  <span class="num">20</span>, <span class="num">58000</span>);</pre>
+        </div>
+
+        <table class="compact-table">
+          <thead>
+            <tr><th>emp_id</th><th>emp_code</th><th>emp_name</th><th>email</th><th>dept_id</th><th>salary</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>101</td><td>EMP01</td><td>Karthik</td><td>karthik@corp.in</td><td>10</td><td>65000</td></tr>
+            <tr><td>102</td><td>EMP02</td><td>Ananya</td><td>ananya@corp.in</td><td>10</td><td>72000</td></tr>
+            <tr><td>103</td><td>EMP03</td><td>Karthik</td><td>karthik.m@corp.in</td><td>20</td><td>55000</td></tr>
+            <tr><td>104</td><td>EMP04</td><td>Sneha</td><td><em>NULL</em></td><td>30</td><td>60000</td></tr>
+            <tr><td>105</td><td>EMP05</td><td>Vikram</td><td>vikram@corp.in</td><td>20</td><td>58000</td></tr>
+          </tbody>
+        </table>
+        <div class="key-point">
+          <strong>Notice This:</strong> Two employees are named <code class="inline">Karthik</code> (<code class="inline">101</code> and <code class="inline">103</code>), and Sneha's <code class="inline">email</code> is <code class="inline">NULL</code>—perfect for understanding every key type!
+        </div>
+      </div>
+      <div class="slide-footer"><span>DBMS Keys · company_keys_db</span><span>Slide 3 / 15</span></div>
+    </section>
+
+    <!-- SLIDE 4: Key Hierarchy Overview -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>How Keys Relate to Each Other (Visual Hierarchy)</h2>
+        <span class="tag-chip">Big Picture</span>
+      </div>
+      <div class="slide-body">
+        <div class="hierarchy-box">
+          <div class="tier-row">
+            <div>
+              <strong>1. Super Key</strong> — Any single column or combination of columns that uniquely identifies a row.<br/>
+              <span style="font-size:0.86rem; color:#dbeafe;">Examples: <code style="color:#fde68a;">(emp_id)</code>, <code style="color:#fde68a;">(emp_code)</code>, <code style="color:#fde68a;">(emp_id, emp_name)</code>, <code style="color:#fde68a;">(emp_code, dept_id, salary)</code></span>
+            </div>
+            <span class="tier-badge">All Unique Combos</span>
+          </div>
+
+          <div class="tier-row" style="margin-left:24px;">
+            <div>
+              <strong>2. Candidate Key</strong> — Minimal Super Keys (no extra columns, no NULLs).<br/>
+              <span style="font-size:0.86rem; color:#dbeafe;">Examples in <code style="color:#fde68a;">employees</code>: <code style="color:#fde68a;">emp_id</code> and <code style="color:#fde68a;">emp_code</code></span>
+            </div>
+            <span class="tier-badge">Minimal &amp; Eligible</span>
+          </div>
+
+          <div class="two-col" style="margin-left:48px; gap:12px;">
+            <div class="tier-row" style="background:rgba(34, 197, 94, 0.2); border-color:#4ade80;">
+              <div>
+                <strong>3. Primary Key (Chosen One)</strong><br/>
+                <span style="font-size:0.84rem; color:#dcfce7;"><code style="color:#fde68a;">emp_id</code> — Main table identifier</span>
+              </div>
+            </div>
+            <div class="tier-row" style="background:rgba(251, 191, 36, 0.18); border-color:#fbbf24;">
+              <div>
+                <strong>4. Alternate Key (Remaining)</strong><br/>
+                <span style="font-size:0.84rem; color:#fef3c7;"><code style="color:#fde68a;">emp_code</code> — Candidate key not picked as PK</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>DBMS Keys · company_keys_db</span><span>Slide 4 / 15</span></div>
+    </section>
+
+    <!-- SLIDE 5: 1. Super Key -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>1. Super Key</h2>
+        <span class="tag-chip">Superset of Uniqueness</span>
+      </div>
+      <div class="slide-body">
+        <div class="card-box">
+          <h3>Definition</h3>
+          <p class="lead-text">A <strong>Super Key</strong> is any single column or group of columns that can <strong>uniquely identify every row</strong> in a table. A table can have many super keys.</p>
+        </div>
+        <div class="two-col">
+          <div class="card-box" style="background:#f8fafc;">
+            <h3>Valid Super Keys in <code class="inline">employees</code></h3>
+            <ul class="clean-list">
+              <li><code class="inline">(emp_id)</code> → Unique by itself.</li>
+              <li><code class="inline">(emp_code)</code> → Unique by itself (<code class="inline">EMP01</code>–<code class="inline">EMP05</code>).</li>
+              <li><code class="inline">(emp_id, emp_name)</code> → Even though <code class="inline">emp_name</code> repeats ("Karthik"), <code class="inline">(101, Karthik)</code> and <code class="inline">(103, Karthik)</code> are distinct!</li>
+              <li><code class="inline">(emp_code, dept_id, salary)</code> → Also unique.</li>
+            </ul>
+          </div>
+          <div class="error-box">
+            <h3>NOT a Super Key</h3>
+            <ul class="clean-list">
+              <li><code class="inline">(emp_name)</code> alone → Fails because two rows have <code class="inline">'Karthik'</code>.</li>
+              <li><code class="inline">(dept_id)</code> alone → Fails because multiple employees work in dept <code class="inline">10</code> and <code class="inline">20</code>.</li>
+              <li><code class="inline">(emp_name, dept_id)</code> → Could repeat if two Karthiks join the same department.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>DBMS Keys · company_keys_db</span><span>Slide 5 / 15</span></div>
+    </section>
+
+    <!-- SLIDE 6: 2. Candidate Key -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>2. Candidate Key</h2>
+        <span class="tag-chip">Minimal Super Key</span>
+      </div>
+      <div class="slide-body">
+        <div class="card-box">
+          <h3>Definition</h3>
+          <p class="lead-text">A <strong>Candidate Key</strong> is a <strong>minimal Super Key</strong>—meaning it uniquely identifies every row with <strong>no extra/redundant columns</strong> and no <code class="inline">NULL</code> values.</p>
+        </div>
+        <div class="two-col">
+          <div class="card-box" style="background:#f8fafc;">
+            <h3>Why <code class="inline">(emp_id, emp_name)</code> is NOT a Candidate Key</h3>
+            <p style="font-size:0.95rem; line-height:1.5;">Because <code class="inline">emp_name</code> is redundant! If we remove <code class="inline">emp_name</code>, <code class="inline">emp_id</code> alone still uniquely identifies every employee.</p>
+          </div>
+          <div class="key-point">
+            <h3>Candidate Keys in <code class="inline">employees</code></h3>
+            <ul class="clean-list" style="margin-top:6px;">
+              <li><strong><code class="inline">emp_id</code></strong> (Minimal &amp; unique for every row)</li>
+              <li><strong><code class="inline">emp_code</code></strong> (Minimal &amp; unique for every row)</li>
+            </ul>
+            <p style="margin-top:8px; font-size:0.9rem;"><em>Note:</em> <code class="inline">email</code> has a <code class="inline">NULL</code> for Sneha (<code class="inline">104</code>), so <code class="inline">emp_id</code> and <code class="inline">emp_code</code> are the clean Candidate Keys.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>DBMS Keys · company_keys_db</span><span>Slide 6 / 15</span></div>
+    </section>
+
+    <!-- SLIDE 7: 3. Primary Key -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>3. Primary Key (<code class="inline">PRIMARY KEY</code>)</h2>
+        <span class="tag-chip tag-green">Main Identifier</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">A <strong>Primary Key</strong> is the <strong>one Candidate Key chosen</strong> by the database designer to be the main unique identifier for a table.</p>
+        <div class="two-col">
+          <div class="card-box">
+            <h3>3 Golden Rules of a Primary Key</h3>
+            <ol class="clean-list">
+              <li><strong>Unique:</strong> Duplicate values are strictly rejected.</li>
+              <li><strong>NOT NULL:</strong> Cannot contain <code class="inline">NULL</code> values.</li>
+              <li><strong>Only One Per Table:</strong> A table can have at most <strong>one</strong> Primary Key.</li>
+            </ol>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="code-wrap">
+              <div class="code-top"><span>TESTING PRIMARY KEY IN MYSQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cmt">-- Duplicate emp_id = 101 fails!</span>
+<span class="kw">INSERT INTO</span> employees <span class="kw">VALUES</span>
+(<span class="num">101</span>, <span class="str">'EMP06'</span>, <span class="str">'Rohan'</span>, <span class="str">'rohan@corp.in'</span>, <span class="num">10</span>, <span class="num">50000</span>);
+
+<span class="cmt">-- NULL emp_id fails!</span>
+<span class="kw">INSERT INTO</span> employees <span class="kw">VALUES</span>
+(<span class="kw">NULL</span>, <span class="str">'EMP06'</span>, <span class="str">'Rohan'</span>, <span class="str">'rohan@corp.in'</span>, <span class="num">10</span>, <span class="num">50000</span>);</pre>
+            </div>
+            <div class="error-box">
+              <strong>MySQL Output:</strong> <code class="inline">Duplicate entry '101' for key 'employees.PRIMARY'</code> &amp; <code class="inline">Column 'emp_id' cannot be null</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>DBMS Keys · company_keys_db</span><span>Slide 7 / 15</span></div>
+    </section>
+
+    <!-- SLIDE 8: 4. Alternate Key & 5. Unique Key -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>4. Alternate Key &amp; 5. Unique Key</h2>
+        <span class="tag-chip">Secondary Identifiers</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div class="card-box">
+            <h3>4. Alternate Key (Secondary Key)</h3>
+            <p style="font-size:0.95rem; margin-bottom:8px;">All the <strong>remaining Candidate Keys</strong> that were <strong>not chosen</strong> as the Primary Key.</p>
+            <ul class="clean-list" style="font-size:0.9rem;">
+              <li>In <code class="inline">employees</code>, our Candidate Keys were <code class="inline">emp_id</code> and <code class="inline">emp_code</code>.</li>
+              <li>We selected <code class="inline">emp_id</code> as the <strong>Primary Key</strong>.</li>
+              <li>Therefore, <code class="inline">emp_code</code> becomes the <strong>Alternate Key</strong>!</li>
+            </ul>
+          </div>
+
+          <div class="card-box" style="background:#f8fafc;">
+            <h3>5. Unique Key (<code class="inline">UNIQUE</code>)</h3>
+            <p style="font-size:0.95rem; margin-bottom:8px;">Ensures all non-null values in a column are distinct—just like a Primary Key, <strong>except</strong>:</p>
+            <ul class="clean-list" style="font-size:0.9rem;">
+              <li><strong>Allows <code class="inline">NULL</code>:</strong> Look at Sneha (<code class="inline">emp_id = 104</code>)—her <code class="inline">email</code> is <code class="inline">NULL</code>, which is completely valid in a <code class="inline">UNIQUE</code> column!</li>
+              <li><strong>Multiple Allowed:</strong> A table can have many <code class="inline">UNIQUE</code> columns (<code class="inline">emp_code</code>, <code class="inline">email</code>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="key-point">
+          <strong>Easy Summary:</strong> <code class="inline">Primary Key = Unique + NOT NULL (only 1)</code> &nbsp;|&nbsp; <code class="inline">Unique Key = Unique + Allows NULL (many allowed)</code>.
+        </div>
+      </div>
+      <div class="slide-footer"><span>DBMS Keys · company_keys_db</span><span>Slide 8 / 15</span></div>
+    </section>
+
+    <!-- SLIDE 9: 6. Foreign Key (Concept & Visual Diagram) -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>6. Foreign Key (<code class="inline">FOREIGN KEY</code>) – Linking Tables</h2>
+        <span class="tag-chip tag-amber">Referential Integrity</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">A <strong>Foreign Key</strong> is a column in a Child Table that points to the <strong>Primary Key</strong> of a Parent Table to establish a relationship between them.</p>
+
+        <div class="rel-diagram">
+          <div class="rel-table">
+            <div class="rel-table-head">departments (Parent Table)</div>
+            <div class="rel-row"><span>dept_id (10, 20, 30)</span><span class="pk-tag">PRIMARY KEY</span></div>
+            <div class="rel-row"><span>dept_name</span><span>VARCHAR(40)</span></div>
+            <div class="rel-row"><span>location</span><span>VARCHAR(40)</span></div>
+          </div>
+
+          <div style="text-align:center; font-weight:800; color:var(--blue-700); font-size:0.95rem;">
+            ◄── References ──<br/>
+            <span style="font-size:0.8rem; color:var(--text-muted);">Only 10, 20, or 30 allowed!</span>
+          </div>
+
+          <div class="rel-table">
+            <div class="rel-table-head">employees (Child Table)</div>
+            <div class="rel-row"><span>emp_id</span><span class="pk-tag">PRIMARY KEY</span></div>
+            <div class="rel-row"><span>emp_name</span><span>VARCHAR(50)</span></div>
+            <div class="rel-row"><span>dept_id</span><span class="fk-tag">FOREIGN KEY</span></div>
+          </div>
+        </div>
+
+        <div class="key-point">
+          <strong>Important Properties:</strong> A Foreign Key <strong>allows duplicates</strong> (both Karthik and Ananya have <code class="inline">dept_id = 10</code>) and <strong>allows <code class="inline">NULL</code></strong> (e.g., a new hire not yet assigned to a department)—but blocks invalid IDs like <code class="inline">99</code>!
+        </div>
+      </div>
+      <div class="slide-footer"><span>DBMS Keys · company_keys_db</span><span>Slide 9 / 15</span></div>
+    </section>
+
+    <!-- SLIDE 10: Foreign Key Protection Demo -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Foreign Key Protection in Action</h2>
+        <span class="tag-chip tag-red">Referential Integrity Demo</span>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div class="code-wrap">
+            <div class="code-top"><span>TRY INSERTING INVALID dept_id = 99</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cmt">-- Department 99 does NOT exist in departments!</span>
+<span class="kw">INSERT INTO</span> employees <span class="kw">VALUES</span>
+(<span class="num">106</span>, <span class="str">'EMP06'</span>, <span class="str">'Meera'</span>, <span class="str">'meera@corp.in'</span>, <span class="num">99</span>, <span class="num">62000</span>);</pre>
+          </div>
+
+          <div class="error-box">
+            <strong>MySQL Blocks the Insert:</strong><br/>
+            <code class="inline">Error Code: 1452. Cannot add or update a child row: a foreign key constraint fails (`company_keys_db`.`employees`, CONSTRAINT `employees_ibfk_1` FOREIGN KEY (`dept_id`) REFERENCES `departments` (`dept_id`))</code>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h3>Why Companies Rely on Foreign Keys</h3>
+          <ul class="clean-list">
+            <li>Prevents "orphan records" (employees assigned to non-existent departments).</li>
+            <li>Prevents accidentally deleting a parent department (<code class="inline">DELETE FROM departments WHERE dept_id = 10</code>) while employees still belong to it!</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer"><span>DBMS Keys · company_keys_db</span><span>Slide 10 / 15</span></div>
+    </section>
+
+    <!-- SLIDE 11: 7. Composite Key -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>7. Composite Key (Compound Key)</h2>
+        <span class="tag-chip">Multi-Column Primary Key</span>
+      </div>
+      <div class="slide-body">
+        <div class="card-box">
+          <h3>Definition</h3>
+          <p class="lead-text">A <strong>Composite Key</strong> is a Primary Key formed by <strong>combining two or more columns</strong> together because no single column is unique on its own.</p>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <p style="font-size:0.88rem; font-weight:800; color:var(--blue-900); margin-bottom:6px;">Table: <code class="inline">project_assignments</code></p>
+            <table class="compact-table">
+              <thead><tr><th>emp_id</th><th>project_code</th><th>role</th></tr></thead>
+              <tbody>
+                <tr><td>101 (Karthik)</td><td>PRJ_A</td><td>Backend Dev</td></tr>
+                <tr><td>101 (Karthik)</td><td>PRJ_B</td><td>Tech Lead</td></tr>
+                <tr><td>102 (Ananya)</td><td>PRJ_A</td><td>Frontend Dev</td></tr>
+              </tbody>
+            </table>
+            <ul class="clean-list" style="margin-top:8px; font-size:0.88rem;">
+              <li><code class="inline">emp_id</code> repeats (Karthik works on 2 projects).</li>
+              <li><code class="inline">project_code</code> repeats (<code class="inline">PRJ_A</code> has 2 developers).</li>
+              <li><strong>Together:</strong> <code class="inline">(emp_id, project_code)</code> is 100% unique!</li>
+            </ul>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-top"><span>SQL · CREATE TABLE WITH COMPOSITE KEY</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">CREATE TABLE</span> project_assignments (
+    emp_id <span class="kw">INT</span>,
+    project_code <span class="kw">VARCHAR</span>(<span class="num">10</span>),
+    role <span class="kw">VARCHAR</span>(<span class="num">30</span>),
+    <span class="kw">PRIMARY KEY</span> (emp_id, project_code),
+    <span class="kw">FOREIGN KEY</span> (emp_id) <span class="kw">REFERENCES</span> employees(emp_id)
+);
+
+<span class="kw">INSERT INTO</span> project_assignments <span class="kw">VALUES</span>
+(<span class="num">101</span>, <span class="str">'PRJ_A'</span>, <span class="str">'Backend Dev'</span>),
+(<span class="num">101</span>, <span class="str">'PRJ_B'</span>, <span class="str">'Tech Lead'</span>),
+(<span class="num">102</span>, <span class="str">'PRJ_A'</span>, <span class="str">'Frontend Dev'</span>);</pre>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>DBMS Keys · company_keys_db</span><span>Slide 11 / 15</span></div>
+    </section>
+
+    <!-- SLIDE 12: Master Comparison Table -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>All 7 Types of Keys – Master Comparison</h2>
+        <span class="tag-chip">Quick Revision</span>
+      </div>
+      <div class="slide-body">
+        <table class="compact-table">
+          <thead>
+            <tr>
+              <th>Key Type</th>
+              <th>Uniquely Identifies Row?</th>
+              <th>Allows NULL?</th>
+              <th>How Many Per Table?</th>
+              <th>Example in <code style="color:#fff;">company_keys_db</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Super Key</strong></td>
+              <td>Yes (may have extra cols)</td>
+              <td>Yes (if not PK)</td>
+              <td>Multiple</td>
+              <td><code class="inline">(emp_id, emp_name)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Candidate Key</strong></td>
+              <td>Yes (minimal, no extra cols)</td>
+              <td>No</td>
+              <td>Multiple</td>
+              <td><code class="inline">emp_id</code>, <code class="inline">emp_code</code></td>
+            </tr>
+            <tr>
+              <td><strong>Primary Key</strong></td>
+              <td>Yes</td>
+              <td><strong>No</strong></td>
+              <td><strong>Only 1</strong></td>
+              <td><code class="inline">emp_id</code></td>
+            </tr>
+            <tr>
+              <td><strong>Alternate Key</strong></td>
+              <td>Yes</td>
+              <td>Depends on constraint</td>
+              <td>Multiple</td>
+              <td><code class="inline">emp_code</code> (not picked as PK)</td>
+            </tr>
+            <tr>
+              <td><strong>Unique Key</strong></td>
+              <td>Yes</td>
+              <td><strong>Yes</strong></td>
+              <td>Multiple</td>
+              <td><code class="inline">email UNIQUE</code> (Sneha = NULL)</td>
+            </tr>
+            <tr>
+              <td><strong>Foreign Key</strong></td>
+              <td>No (links to parent PK)</td>
+              <td><strong>Yes</strong></td>
+              <td>Multiple</td>
+              <td><code class="inline">employees.dept_id</code></td>
+            </tr>
+            <tr>
+              <td><strong>Composite Key</strong></td>
+              <td>Yes (via 2+ cols together)</td>
+              <td>No</td>
+              <td>1 (as PK)</td>
+              <td><code class="inline">(emp_id, project_code)</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer"><span>DBMS Keys · company_keys_db</span><span>Slide 12 / 15</span></div>
+    </section>
+
+    <!-- SLIDE 13: Practical Lab Tasks -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Practical Lab Tasks (<code class="inline">company_keys_db</code>)</h2>
+        <span class="tag-chip tag-green">MySQL Workbench Hands-On</span>
+      </div>
+      <div class="slide-body">
+        <p class="lead-text">Run these 5 exercises in MySQL Workbench to test every key constraint live:</p>
+        <div class="card-box">
+          <ol class="clean-list" style="font-size:0.98rem; gap:10px;">
+            <li>Run <code class="inline">DESC employees;</code> and identify which columns show <code class="inline">PRI</code>, <code class="inline">UNI</code>, and <code class="inline">MUL</code> (Foreign Key).</li>
+            <li>Insert a new employee with <code class="inline">email = NULL</code> and verify MySQL accepts multiple <code class="inline">NULL</code> values in a <code class="inline">UNIQUE</code> column.</li>
+            <li>Try inserting a duplicate <code class="inline">emp_code = 'EMP01'</code> and observe the Unique Key violation error.</li>
+            <li>Try inserting an employee with <code class="inline">dept_id = 50</code> and observe the Foreign Key constraint error.</li>
+            <li>In <code class="inline">project_assignments</code>, verify that <code class="inline">(101, 'PRJ_C')</code> succeeds while repeating <code class="inline">(101, 'PRJ_A')</code> fails!</li>
+          </ol>
+        </div>
+      </div>
+      <div class="slide-footer"><span>DBMS Keys · company_keys_db</span><span>Slide 13 / 15</span></div>
+    </section>
+
+    <!-- SLIDE 14: Interactive Knowledge Check Quiz -->
+    <section class="slide">
+      <div class="slide-header">
+        <h2>Knowledge Check – Keys Quiz (Q1 – Q4)</h2>
+        <span class="tag-chip">Interactive Quiz</span>
+      </div>
+      <div class="slide-body">
+        <div class="quiz-grid">
+          <div class="quiz-card">
+            <div class="quiz-q">1. In employees, (emp_id, emp_name) uniquely identifies rows, but emp_name is extra. What is (emp_id, emp_name)?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, true)">A) A Super Key, but NOT a Candidate Key</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">B) A Candidate Key</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) A Foreign Key</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) An Alternate Key</button>
+            </div>
+            <div class="ans-reveal">Answer: A) Because it contains an unnecessary column (emp_name), it is a Super Key but not minimal (not a Candidate Key).</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">2. Why was Sneha allowed to have email = NULL in our employees table?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) Primary Keys allow NULL</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) Unique Keys allow NULL values in MySQL</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) email has no constraints</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) Foreign Keys ignore NULL</button>
+            </div>
+            <div class="ans-reveal">Answer: B) Unlike Primary Keys, Unique Keys allow NULL values while preventing duplicate non-null entries.</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">3. Both emp_id and emp_code were Candidate Keys, and emp_id was chosen as Primary Key. What is emp_code?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) Composite Key</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">B) Foreign Key</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">C) Alternate Key</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) Partial Key</button>
+            </div>
+            <div class="ans-reveal">Answer: C) Candidate keys not chosen as the Primary Key are called Alternate Keys.</div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q">4. In project_assignments, why did we use PRIMARY KEY (emp_id, project_code)?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="checkAns(this, false)">A) Neither column can have numbers</button>
+              <button class="quiz-opt" onclick="checkAns(this, true)">B) Neither column is unique alone, so both together form a Composite Key</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">C) MySQL requires two columns for every Primary Key</button>
+              <button class="quiz-opt" onclick="checkAns(this, false)">D) To replace Foreign Keys</button>
+            </div>
+            <div class="ans-reveal">Answer: B) One employee can join multiple projects and one project has multiple employees, so both columns together ensure uniqueness.</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Click any option to check your answer</span><span>Slide 14 / 15</span></div>
+    </section>
+
+    <!-- SLIDE 15: Thank You & Recap -->
+    <section class="slide slide-hero">
+      <div class="hero-tag">company_keys_db · Session Complete</div>
+      <h1>THANK YOU!</h1>
+      <p>You have mastered all 7 types of DBMS keys using <code style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:6px;color:#fff;">departments</code>, <code style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:6px;color:#fff;">employees</code>, and <code style="background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:6px;color:#fff;">project_assignments</code>.</p>
+      <div class="pill-grid">
+        <span class="hero-pill">Primary Key = Unique + NOT NULL</span>
+        <span class="hero-pill">Alternate = Unchosen Candidate</span>
+        <span class="hero-pill">Foreign Key = Table Link</span>
+        <span class="hero-pill">Composite = Multi-Column PK</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Slide Navigator Modal -->
+  <div class="modal-backdrop" id="indexModal" onclick="if(event.target===this) toggleIndex()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="color:var(--blue-900); font-size:1.3rem;">Jump to Slide</h3>
+        <button class="btn" onclick="toggleIndex()">✕ Close</button>
+      </div>
+      <div class="index-grid" id="indexGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    const progressBar = document.getElementById('progressBar');
+    const indexModal = document.getElementById('indexModal');
+    const indexGrid = document.getElementById('indexGrid');
+    let current = 0;
+
+    function showSlide(n) {
+      slides[current].classList.remove('active');
+      current = (n + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      slides[current].scrollTop = 0;
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+    }
+
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    function toggleIndex() {
+      indexModal.classList.toggle('open');
+    }
+
+    function buildIndex() {
+      slides.forEach((s, idx) => {
+        const h = s.querySelector('h1, h2');
+        const title = h ? h.innerText : `Slide ${idx + 1}`;
+        const btn = document.createElement('button');
+        btn.className = 'index-item';
+        btn.textContent = `${idx + 1}. ${title}`;
+        btn.onclick = () => {
+          showSlide(idx);
+          toggleIndex();
+        };
+        indexGrid.appendChild(btn);
+      });
+    }
+
+    function copyCode(btn) {
+      const pre = btn.closest('.code-wrap').querySelector('pre');
+      navigator.clipboard.writeText(pre.innerText);
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1400);
+    }
+
+    function checkAns(btn, isCorrect) {
+      const card = btn.closest('.quiz-card');
+      const opts = card.querySelectorAll('.quiz-opt');
+      opts.forEach(o => o.classList.remove('correct', 'wrong'));
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      card.querySelector('.ans-reveal').style.display = 'block';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+      if (e.key === 'Escape' && indexModal.classList.contains('open')) toggleIndex();
+    });
+
+    buildIndex();
+    showSlide(0);
+  </script>
+</body>
+</html>
